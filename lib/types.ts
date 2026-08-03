@@ -1,0 +1,46 @@
+export type WorkshopStatus = 'upcoming' | 'ongoing' | 'completed';
+
+export interface Workshop {
+  id: string;
+  title: string;
+  description: string;
+  bannerUrl: string;
+  startAt: string;
+  regDeadline: string;
+  status: WorkshopStatus;
+  meetLink?: string;
+  createdAt: string;
+}
+
+export type Department = 'BCA' | 'MCA' | 'BSc' | 'MSc' | 'BTech' | 'MTech';
+
+export interface Registration {
+  id: string;
+  workshopId: string;
+  name: string;
+  email: string;
+  whatsapp: string;
+  dept: Department;
+  qrCode: string;
+  passcode: string;
+  checkedIn: boolean;
+  registeredAt: string;
+}
+
+export interface RegistrationWithWorkshop extends Registration {
+  workshopTitle: string;
+  workshopStartAt: string;
+  workshopStatus: WorkshopStatus;
+}
+
+export interface Contributor {
+  id: string;
+  name: string;
+  designation: string;
+  picUrl: string;
+  socialLinks: { github?: string; linkedin?: string; twitter?: string; instagram?: string; website?: string };
+  createdAt: string;
+}
+
+export const DEPARTMENTS: Department[] = ['BCA', 'MCA', 'BSc', 'MSc', 'BTech', 'MTech'];
+
