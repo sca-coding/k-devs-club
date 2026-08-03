@@ -22,4 +22,11 @@ Official KIIT Koding Club portal built with Next.js (App Router), Tailwind CSS, 
 2. Run development server:
    ```bash
    npm run dev
+   
    ```
+```bash 
+git add .
+git commit -m "edited"
+git push -u origin main
+
+```
