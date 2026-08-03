@@ -36,11 +36,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Registration deadline has passed' }, { status: 400 });
     }
 
-    // Check for duplicate registration in subcollection
+    // Check for duplicate registration in top-level collection
     const existingSnapshot = await adminDb
-      .collection('workshops')
-      .doc(workshopId)
       .collection('registrations')
+      .where('workshopId', '==', workshopId)
       .where('email', '==', email.toLowerCase())
       .limit(1)
       .get();
@@ -72,10 +71,8 @@ export async function POST(req: NextRequest) {
       workshopId,
     };
 
-    // Save registration under workshops/{id}/registrations/{registrationId}
+    // Save registration under top-level registrations/{registrationId}
     await adminDb
-      .collection('workshops')
-      .doc(workshopId)
       .collection('registrations')
       .doc(qrCode)
       .set(registrationData);

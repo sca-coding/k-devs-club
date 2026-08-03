@@ -10,9 +10,9 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    // Query registrations collection group
+    // Query registrations collection
     const registrationsSnapshot = await adminDb
-      .collectionGroup('registrations')
+      .collection('registrations')
       .where('email', '==', email.toLowerCase())
       .get();
 

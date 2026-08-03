@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { collection, query, orderBy, getDocs, doc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { collection, query, orderBy, getDocs, doc, setDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import type { Workshop, Registration, WorkshopStatus } from '@/lib/types';
 import { Plus, Pencil, Trash2, Users, X, Loader2, CheckCircle2, Clock, Calendar } from 'lucide-react';
@@ -260,12 +260,17 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
   useEffect(() => {
     (async () => {
       try {
-        const q = query(collection(db, 'workshops', workshop.id, 'registrations'), orderBy('registeredAt', 'desc'));
+        const q = query(
+          collection(db, 'registrations'),
+          where('workshopId', '==', workshop.id)
+        );
         const querySnapshot = await getDocs(q);
         const list: Registration[] = [];
         querySnapshot.forEach((doc) => {
           list.push({ id: doc.id, ...doc.data() } as Registration);
         });
+        // Sort registrations by registeredAt locally to avoid composite index requirements
+        list.sort((a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime());
         setRegs(list);
       } catch (err) {
         console.error(err);
@@ -278,7 +283,7 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
   async function toggleCheckIn(r: Registration) {
     try {
       const updatedCheckedIn = !r.checkedIn;
-      await updateDoc(doc(db, 'workshops', workshop.id, 'registrations', r.id), { checkedIn: updatedCheckedIn });
+      await updateDoc(doc(db, 'registrations', r.id), { checkedIn: updatedCheckedIn });
       setRegs(regs.map((x) => x.id === r.id ? { ...x, checkedIn: updatedCheckedIn } : x));
       toast.success(r.checkedIn ? 'Unchecked in' : 'Checked in');
     } catch {
@@ -289,7 +294,7 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
   async function deleteRegistration(rId: string) {
     if (!window.confirm('Are you sure you want to delete this registration?')) return;
     try {
-      await deleteDoc(doc(db, 'workshops', workshop.id, 'registrations', rId));
+      await deleteDoc(doc(db, 'registrations', rId));
       setRegs(regs.filter((x) => x.id !== rId));
       toast.success('Registration deleted');
     } catch {

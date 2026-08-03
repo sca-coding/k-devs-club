@@ -11,17 +11,12 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Code is required' }, { status: 400 });
     }
 
-    const registrationsSnapshot = await adminDb
-      .collectionGroup('registrations')
-      .where('qrCode', '==', code)
-      .get();
-
-    if (registrationsSnapshot.empty) {
+    const regDoc = await adminDb.collection('registrations').doc(code).get();
+    if (!regDoc.exists) {
       return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
     }
 
-    const regDoc = registrationsSnapshot.docs[0];
-    const regData = regDoc.data();
+    const regData = regDoc.data()!;
     const workshopId = regData.workshopId;
 
     const wsDoc = await adminDb.collection('workshops').doc(workshopId).get();
@@ -61,16 +56,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Code is required' }, { status: 400 });
     }
 
-    const registrationsSnapshot = await adminDb
-      .collectionGroup('registrations')
-      .where('qrCode', '==', code)
-      .get();
-
-    if (registrationsSnapshot.empty) {
+    const regDoc = await adminDb.collection('registrations').doc(code).get();
+    if (!regDoc.exists) {
       return NextResponse.json({ error: 'Registration not found' }, { status: 404 });
     }
 
-    const regDoc = registrationsSnapshot.docs[0];
     await regDoc.ref.update({ checkedIn: true });
 
     return NextResponse.json({ success: true, message: 'Successfully checked in' });

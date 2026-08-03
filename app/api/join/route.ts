@@ -24,25 +24,17 @@ export async function POST(req: NextRequest) {
     let registrationDoc;
 
     if (qrCode) {
-      // Find by QR Code
-      const regSnapshot = await adminDb
-        .collection('workshops')
-        .doc(workshopId)
-        .collection('registrations')
-        .where('qrCode', '==', qrCode.trim())
-        .limit(1)
-        .get();
-
-      if (regSnapshot.empty) {
+      // Find by QR Code (which is the document ID)
+      const regDoc = await adminDb.collection('registrations').doc(qrCode.trim()).get();
+      if (!regDoc.exists || regDoc.data()?.workshopId !== workshopId) {
         return NextResponse.json({ error: 'Invalid QR Code or Registration ID' }, { status: 401 });
       }
-      registrationDoc = regSnapshot.docs[0];
+      registrationDoc = regDoc;
     } else if (email && passcode) {
-      // Find by Email and Passcode
+      // Find by Email and Passcode under top-level collection
       const regSnapshot = await adminDb
-        .collection('workshops')
-        .doc(workshopId)
         .collection('registrations')
+        .where('workshopId', '==', workshopId)
         .where('email', '==', email.trim().toLowerCase())
         .where('passcode', '==', passcode.trim())
         .limit(1)
@@ -57,7 +49,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Mark checkedIn if not already done
-    const regData = registrationDoc.data();
+    const regData = registrationDoc.data()!;
     if (!regData.checkedIn) {
       await registrationDoc.ref.update({ checkedIn: true });
     }
