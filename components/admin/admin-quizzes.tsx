@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { collection, query, orderBy, getDocs } from 'firebase/firestore';
 import { db, auth } from '@/lib/firebase';
 import type { Workshop } from '@/lib/types';
-import { Plus, Pencil, Trash2, X, Loader2, CheckCircle2, Clock, Calendar, HelpCircle, ArrowUp, ArrowDown, Award, BarChart3, Settings, Play } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Loader2, CheckCircle2, Clock, Calendar, HelpCircle, ArrowUp, ArrowDown, Award, BarChart3, Settings, Play, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Quiz {
@@ -45,6 +45,19 @@ interface Stats {
   highestScore: number;
 }
 
+interface UserAttempt {
+  id: string;
+  quizId: string;
+  qrCode: string;
+  userName: string;
+  startedAt: string;
+  submittedAt?: string;
+  completed: boolean;
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+}
+
 export function AdminQuizzes() {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
@@ -53,6 +66,7 @@ export function AdminQuizzes() {
   const [editing, setEditing] = useState<Quiz | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [showQuestions, setShowQuestions] = useState<Quiz | null>(null);
+  const [showParticipants, setShowParticipants] = useState<Quiz | null>(null);
 
   async function load() {
     setLoading(true);
@@ -236,6 +250,13 @@ export function AdminQuizzes() {
                   <HelpCircle className="w-3.5 h-3.5" /> Questions
                 </button>
                 <button
+                  onClick={() => setShowParticipants(q)}
+                  className="p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors flex items-center gap-1.5 text-xs text-yellow-400 font-semibold"
+                  title="View Participants"
+                >
+                  <Users className="w-3.5 h-3.5" /> Participants
+                </button>
+                <button
                   onClick={() => {
                     setEditing(q);
                     setShowForm(true);
@@ -280,6 +301,14 @@ export function AdminQuizzes() {
         <QuestionsModal
           quiz={showQuestions}
           onClose={() => setShowQuestions(null)}
+        />
+      )}
+
+      {/* Participants Modal */}
+      {showParticipants && (
+        <ParticipantsModal
+          quiz={showParticipants}
+          onClose={() => setShowParticipants(null)}
         />
       )}
     </div>
@@ -659,7 +688,7 @@ function QuestionForm({ quizId, question, nextOrderNo, onClose, onSaved }: { qui
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-      <div className="glass-card max-w-lg w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="glass-card max-w-3xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-semibold">{question ? 'Edit Question' : 'Add New Question'}</h3>
           <button onClick={onClose}><X className="w-5 h-5 text-muted-custom hover:text-white" /></button>
@@ -741,6 +770,87 @@ function QuestionForm({ quizId, question, nextOrderNo, onClose, onSaved }: { qui
             {saving ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : 'Save Question'}
           </button>
         </form>
+      </div>
+    </div>
+  );
+}
+
+// ===== Participants Modal =====
+function ParticipantsModal({ quiz, onClose }: { quiz: Quiz; onClose: () => void }) {
+  const [attempts, setAttempts] = useState<UserAttempt[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const token = await auth.currentUser?.getIdToken();
+        const res = await fetch(`/api/admin/quizzes/attempts?quizId=${quiz.id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Failed to load participants');
+        const list = await res.json();
+        setAttempts(list);
+      } catch (e: any) {
+        toast.error(e.message || 'Failed to load participants');
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [quiz.id]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
+      <div className="glass-card max-w-3xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-xl font-semibold">Quiz Participants: {quiz.title}</h3>
+            <p className="text-xs text-muted-custom">{attempts.length} attempts recorded (Sorted by Score Descending)</p>
+          </div>
+          <button onClick={onClose}><X className="w-5 h-5 text-muted-custom hover:text-white" /></button>
+        </div>
+
+        {loading ? (
+          <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 accent-text animate-spin" /></div>
+        ) : attempts.length === 0 ? (
+          <p className="text-muted-custom text-center py-12">No attempts recorded yet.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead>
+                <tr className="text-muted-custom border-b border-white/5">
+                  <th className="pb-3 pr-4">Rank</th>
+                  <th className="pb-3 pr-4">Name</th>
+                  <th className="pb-3 pr-4">QR Code / ID</th>
+                  <th className="pb-3 pr-4">Score</th>
+                  <th className="pb-3 pr-4">Percentage</th>
+                  <th className="pb-3 pr-4">Date/Time</th>
+                  <th className="pb-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {attempts.map((att, idx) => (
+                  <tr key={att.id} className="border-b border-white/5">
+                    <td className="py-3 pr-4 font-semibold font-mono text-[#00f2fe]">#{idx + 1}</td>
+                    <td className="py-3 pr-4 font-semibold">{att.userName}</td>
+                    <td className="py-3 pr-4 text-muted-custom font-mono text-xs">{att.qrCode}</td>
+                    <td className="py-3 pr-4">{att.score} / {att.totalQuestions}</td>
+                    <td className="py-3 pr-4 text-green-400 font-bold">{att.percentage}%</td>
+                    <td className="py-3 pr-4 text-muted-custom text-xs">
+                      {att.submittedAt ? new Date(att.submittedAt).toLocaleString() : new Date(att.startedAt).toLocaleString()}
+                    </td>
+                    <td className="py-3 text-right">
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                        att.completed ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-400'
+                      }`}>
+                        {att.completed ? 'Completed' : 'In Progress'}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
