@@ -25,6 +25,40 @@ export async function GET(req: NextRequest) {
     }
     const wsData = wsDoc.data()!;
 
+    // Query if there is a published quiz for this workshop
+    const quizSnapshot = await adminDb
+      .collection('quizzes')
+      .where('workshopId', '==', workshopId)
+      .where('status', '==', 'published')
+      .limit(1)
+      .get();
+
+    let quizDetails: any = null;
+    let userAttempt: any = null;
+
+    if (!quizSnapshot.empty) {
+      const quizDoc = quizSnapshot.docs[0];
+      const quizData = quizDoc.data();
+      quizDetails = {
+        id: quizDoc.id,
+        title: quizData.title,
+        description: quizData.description || '',
+        instructions: quizData.instructions || '',
+        startDate: quizData.startDate,
+        endDate: quizData.endDate,
+        duration: quizData.duration,
+        passPercentage: quizData.passPercentage || 0,
+        enableCertificate: quizData.enableCertificate || false,
+      };
+
+      // Check if user has already attempted this quiz
+      const attemptId = `${quizDoc.id}_${code}`;
+      const attemptDoc = await adminDb.collection('quiz_attempts').doc(attemptId).get();
+      if (attemptDoc.exists) {
+        userAttempt = attemptDoc.data();
+      }
+    }
+
     const result = {
       id: regDoc.id,
       name: regData.name,
@@ -38,6 +72,9 @@ export async function GET(req: NextRequest) {
       workshopStartAt: wsData.startAt,
       workshopStatus: wsData.status,
       meetLink: wsData.meetLink || '',
+      meetStartAt: wsData.meetStartAt || '',
+      quizDetails,
+      userAttempt,
     };
 
     return NextResponse.json(result);

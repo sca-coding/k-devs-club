@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { collection, query, orderBy, getDocs, doc, setDoc, updateDoc, deleteDoc, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, auth } from '@/lib/firebase';
 import type { Workshop, Registration, WorkshopStatus } from '@/lib/types';
 import { Plus, Pencil, Trash2, Users, X, Loader2, CheckCircle2, Clock, Calendar } from 'lucide-react';
 import { toast } from 'sonner';
@@ -143,6 +143,7 @@ function WorkshopForm({ workshop, onClose, onSaved }: { workshop: Workshop | nul
     regDeadline: workshop ? new Date(workshop.regDeadline).toISOString().slice(0, 16) : '',
     status: workshop?.status ?? 'upcoming',
     meetLink: workshop?.meetLink ?? '',
+    meetStartAt: workshop?.meetStartAt ? new Date(workshop.meetStartAt).toISOString().slice(0, 16) : '',
   });
 
   async function uploadBanner(file: File) {
@@ -178,6 +179,7 @@ function WorkshopForm({ workshop, onClose, onSaved }: { workshop: Workshop | nul
         regDeadline: new Date(form.regDeadline).toISOString(),
         status: form.status as WorkshopStatus,
         meetLink: form.meetLink,
+        meetStartAt: form.meetStartAt ? new Date(form.meetStartAt).toISOString() : '',
         createdAt: workshop?.createdAt ?? new Date().toISOString(),
       };
       
@@ -231,9 +233,15 @@ function WorkshopForm({ workshop, onClose, onSaved }: { workshop: Workshop | nul
               <input required type="datetime-local" value={form.regDeadline} onChange={(e) => setForm({ ...form, regDeadline: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe]" />
             </div>
           </div>
-          <div>
-            <label className="text-sm text-muted-custom mb-1 block">Google Meet / Live Link</label>
-            <input placeholder="https://meet.google.com/..." value={form.meetLink} onChange={(e) => setForm({ ...form, meetLink: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe]" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-sm text-muted-custom mb-1 block">Google Meet / Live Link</label>
+              <input placeholder="https://meet.google.com/..." value={form.meetLink} onChange={(e) => setForm({ ...form, meetLink: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe]" />
+            </div>
+            <div>
+              <label className="text-sm text-muted-custom mb-1 block">Meet Activation Time</label>
+              <input type="datetime-local" value={form.meetStartAt} onChange={(e) => setForm({ ...form, meetStartAt: e.target.value })} className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe]" />
+            </div>
           </div>
           <div>
             <label className="text-sm text-muted-custom mb-1 block">Status</label>
@@ -260,20 +268,23 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
   useEffect(() => {
     (async () => {
       try {
-        const q = query(
-          collection(db, 'registrations'),
-          where('workshopId', '==', workshop.id)
-        );
-        const querySnapshot = await getDocs(q);
-        const list: Registration[] = [];
-        querySnapshot.forEach((doc) => {
-          list.push({ id: doc.id, ...doc.data() } as Registration);
+        const token = await auth.currentUser?.getIdToken();
+        if (!token) throw new Error('Not authenticated');
+
+        const res = await fetch(`/api/admin/registrations?workshopId=${encodeURIComponent(workshop.id)}`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
         });
-        // Sort registrations by registeredAt locally to avoid composite index requirements
-        list.sort((a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime());
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || 'Failed to fetch registrations');
+        }
+        const list = await res.json();
         setRegs(list);
-      } catch (err) {
+      } catch (err: any) {
         console.error(err);
+        toast.error(err.message || 'Failed to load registrations');
       } finally {
         setLoading(false);
       }
@@ -282,35 +293,96 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
 
   async function toggleCheckIn(r: Registration) {
     try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Not authenticated');
+
       const updatedCheckedIn = !r.checkedIn;
-      await updateDoc(doc(db, 'registrations', r.id), { checkedIn: updatedCheckedIn });
+      const res = await fetch(`/api/admin/registrations?id=${encodeURIComponent(r.id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ checkedIn: updatedCheckedIn }),
+      });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Failed to update check-in');
+      }
       setRegs(regs.map((x) => x.id === r.id ? { ...x, checkedIn: updatedCheckedIn } : x));
       toast.success(r.checkedIn ? 'Unchecked in' : 'Checked in');
-    } catch {
-      toast.error('Update failed');
+    } catch (err: any) {
+      toast.error(err.message || 'Update failed');
     }
   }
 
   async function deleteRegistration(rId: string) {
     if (!window.confirm('Are you sure you want to delete this registration?')) return;
     try {
-      await deleteDoc(doc(db, 'registrations', rId));
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const res = await fetch(`/api/admin/registrations?id=${encodeURIComponent(rId)}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Failed to delete registration');
+      }
       setRegs(regs.filter((x) => x.id !== rId));
       toast.success('Registration deleted');
-    } catch {
-      toast.error('Failed to delete registration');
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to delete registration');
+    }
+  }
+
+  async function markAllCheckedIn() {
+    if (!window.confirm('Are you sure you want to mark all registrations as checked in?')) return;
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const res = await fetch(`/api/admin/registrations?workshopId=${encodeURIComponent(workshop.id)}`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ checkedIn: true }),
+      });
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Failed to update registrations');
+      }
+      setRegs(regs.map((x) => ({ ...x, checkedIn: true })));
+      toast.success('All registrations marked as checked in');
+    } catch (err: any) {
+      toast.error(err.message || 'Operation failed');
     }
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
       <div className="glass-card max-w-3xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
           <div>
             <h3 className="text-xl font-semibold">{workshop.title}</h3>
             <p className="text-muted-custom text-sm">{regs.length} registration{regs.length !== 1 ? 's' : ''}</p>
           </div>
-          <button onClick={onClose}><X className="w-5 h-5 text-muted-custom hover:text-white" /></button>
+          <div className="flex items-center gap-3">
+            {regs.length > 0 && (
+              <button
+                onClick={markAllCheckedIn}
+                className="px-4 py-2 rounded-lg bg-green-500/15 text-green-400 hover:bg-green-500/25 transition-colors text-xs font-semibold"
+              >
+                Mark All Checked In
+              </button>
+            )}
+            <button onClick={onClose} className="p-1 rounded-lg bg-white/5 hover:bg-white/10 transition-colors"><X className="w-5 h-5 text-muted-custom hover:text-white" /></button>
+          </div>
         </div>
 
         {loading ? (

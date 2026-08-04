@@ -9,6 +9,7 @@ export interface Workshop {
   regDeadline: string;
   status: WorkshopStatus;
   meetLink?: string;
+  meetStartAt?: string;
   createdAt: string;
 }
 

@@ -4,15 +4,16 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, LogOut, CalendarDays, Users, UserCircle } from 'lucide-react';
+import { Loader2, LogOut, CalendarDays, Users, UserCircle, Award } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminWorkshops } from '@/components/admin/admin-workshops';
 import { AdminContributors } from '@/components/admin/admin-contributors';
+import { AdminQuizzes } from '@/components/admin/admin-quizzes';
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
-  const [tab, setTab] = useState<'workshops' | 'contributors'>('workshops');
+  const [tab, setTab] = useState<'workshops' | 'contributors' | 'quizzes'>('workshops');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -75,9 +76,23 @@ export default function AdminDashboard() {
           >
             <UserCircle className="w-4 h-4" /> Contributors
           </button>
+          <button
+            onClick={() => setTab('quizzes')}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all ${
+              tab === 'quizzes' ? 'bg-[#00f2fe]/15 accent-text' : 'text-muted-custom hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <Award className="w-4 h-4" /> Quizzes
+          </button>
         </div>
 
-        {tab === 'workshops' ? <AdminWorkshops /> : <AdminContributors />}
+        {tab === 'workshops' ? (
+          <AdminWorkshops />
+        ) : tab === 'contributors' ? (
+          <AdminContributors />
+        ) : (
+          <AdminQuizzes />
+        )}
       </div>
     </div>
   );
