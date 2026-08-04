@@ -30,6 +30,17 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    const handleToggleAi = () => setAiOpen((prev) => !prev);
+    const handleOpenAi = () => setAiOpen(true);
+    window.addEventListener('toggle-ai-chat', handleToggleAi);
+    window.addEventListener('open-ai-chat', handleOpenAi);
+    return () => {
+      window.removeEventListener('toggle-ai-chat', handleToggleAi);
+      window.removeEventListener('open-ai-chat', handleOpenAi);
+    };
+  }, []);
+
+  useEffect(() => {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }

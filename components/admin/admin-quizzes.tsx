@@ -618,24 +618,24 @@ function QuestionsModal({ quiz, onClose }: { quiz: Quiz; onClose: () => void }) 
             ))}
           </div>
         )}
-
-        {showQForm && (
-          <QuestionForm
-            quizId={quiz.id}
-            question={editingQ}
-            nextOrderNo={questions.length + 1}
-            onClose={() => {
-              setShowQForm(false);
-              setEditingQ(null);
-            }}
-            onSaved={() => {
-              setShowQForm(false);
-              setEditingQ(null);
-              loadQuestions();
-            }}
-          />
-        )}
       </div>
+
+      {showQForm && (
+        <QuestionForm
+          quizId={quiz.id}
+          question={editingQ}
+          nextOrderNo={questions.length + 1}
+          onClose={() => {
+            setShowQForm(false);
+            setEditingQ(null);
+          }}
+          onSaved={() => {
+            setShowQForm(false);
+            setEditingQ(null);
+            loadQuestions();
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -687,7 +687,7 @@ function QuestionForm({ quizId, question, nextOrderNo, onClose, onSaved }: { qui
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" onClick={(e) => e.stopPropagation()}>
       <div className="glass-card max-w-3xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-semibold">{question ? 'Edit Question' : 'Add New Question'}</h3>

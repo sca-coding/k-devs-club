@@ -1,10 +1,11 @@
 'use client';
 
-import { Terminal } from 'lucide-react';
+import { Terminal, ChevronDown } from 'lucide-react';
 
 export function Hero() {
   return (
-    <section id="home" className="hero">
+    <section id="home" className="hero relative">
+
       <div className="container hero-container">
         <div className="hero-content text-left">
           <div className="badge">
@@ -43,6 +44,7 @@ export function Hero() {
           </div>
         </div>
       </div>
+
     </section>
   );
 }

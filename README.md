@@ -26,7 +26,7 @@ Official KIIT Koding Club portal built with Next.js (App Router), Tailwind CSS, 
    ```
 ```bash 
 git add .
-git commit -m "backend fix"
+git commit -m "quiz ui fix"
 git push -u origin main
 
 ```
