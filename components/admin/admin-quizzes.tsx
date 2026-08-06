@@ -316,6 +316,8 @@ export function AdminQuizzes() {
 }
 
 // ===== Quiz Form Modal =====
+import { toLocalISOString } from '@/lib/utils';
+
 function QuizForm({ quiz, workshops, onClose, onSaved }: { quiz: Quiz | null; workshops: Workshop[]; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -323,8 +325,8 @@ function QuizForm({ quiz, workshops, onClose, onSaved }: { quiz: Quiz | null; wo
     title: quiz?.title ?? '',
     description: quiz?.description ?? '',
     instructions: quiz?.instructions ?? '',
-    startDate: quiz ? new Date(quiz.startDate).toISOString().slice(0, 16) : '',
-    endDate: quiz ? new Date(quiz.endDate).toISOString().slice(0, 16) : '',
+    startDate: quiz ? toLocalISOString(quiz.startDate) : '',
+    endDate: quiz ? toLocalISOString(quiz.endDate) : '',
     duration: quiz?.duration ?? 20,
     passPercentage: quiz?.passPercentage ?? 40,
     enableCertificate: quiz?.enableCertificate ?? true,

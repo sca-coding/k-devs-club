@@ -62,8 +62,11 @@ interface CheckInData {
 
 const getFontSize = (text: string, isPrint = false) => {
   const len = text ? text.length : 0;
-  const baseSize = len <= 15 ? 16 : len <= 25 ? 13 : len <= 35 ? 11 : 9.5;
-  if (isPrint) return `${baseSize}px`;
+  if (isPrint) {
+    const baseSize = len <= 15 ? 24 : len <= 25 ? 20 : len <= 35 ? 17 : 13.5;
+    return `${baseSize}px`;
+  }
+  const baseSize = len <= 15 ? 15 : len <= 25 ? 12 : len <= 35 ? 10 : 8.5;
   return `clamp(${Math.round(baseSize * 0.6)}px, ${baseSize * 0.15}vw, ${baseSize}px)`;
 };
 
@@ -367,36 +370,32 @@ export default function CheckInPage() {
 
     const loadScript = () => {
       return new Promise<void>((resolve) => {
-        if ((window as any).html2pdf) {
+        if ((window as any).html2canvas) {
           resolve();
           return;
         }
         const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
         script.onload = () => resolve();
         document.body.appendChild(script);
       });
     };
 
-    toast.info('Generating PDF Certificate...');
+    toast.info('Generating PNG Certificate...');
     loadScript().then(() => {
-      const opt = {
-        margin: 0,
-        filename: `${data.name.replace(/\s+/g, '_')}_Certificate.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
-      };
-      // Temporary unhide for rendering
       element.style.display = 'block';
-      (window as any).html2pdf()
-        .from(element)
-        .set(opt)
-        .save()
-        .then(() => {
+      
+      // Delay capture by 500ms to let the browser fully render the background image
+      setTimeout(() => {
+        (window as any).html2canvas(element, { useCORS: true, scale: 2 }).then((canvas: HTMLCanvasElement) => {
+          const link = document.createElement('a');
+          link.download = `${data.name.replace(/\s+/g, '_')}_Certificate.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
           element.style.display = 'none';
-          toast.success('Certificate downloaded! 🎓');
+          toast.success('Certificate downloaded as PNG! 🎓');
         });
+      }, 500);
     });
   };
 
@@ -762,7 +761,7 @@ export default function CheckInPage() {
             <div 
               className="rounded-2xl text-black shadow-2xl relative w-full"
               style={{
-                backgroundImage: "url('/certificate_bg.png')",
+                backgroundImage: "url('/certificate_bg.png?v=2')",
                 backgroundSize: '100% 100%',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
@@ -770,13 +769,14 @@ export default function CheckInPage() {
               }}
             >
               {/* Dynamic Participant Name */}
+              {/* Dynamic Participant Name */}
               <div
                 style={{
                   position: 'absolute',
                   left: 0,
                   right: 0,
                   textAlign: 'center',
-                  top: '51%',
+                  top: '48.5%',
                   transform: 'translateY(-50%)',
                   padding: '0 8%',
                 }}
@@ -799,14 +799,14 @@ export default function CheckInPage() {
                 style={{
                   position: 'absolute',
                   textAlign: 'center',
-                  top: '59.8%',
-                  left: '36.2%',
-                  width: '28.2%',
+                  top: '60.4%',
+                  left: '37%',
+                  width: '26%',
                   transform: 'translateY(-50%)',
                 }}
               >
                 <span 
-                  className="font-semibold text-white block truncate" 
+                  className="font-semibold text-white block" 
                   style={{ 
                     fontFamily: "'Cinzel', serif", 
                     fontSize: getFontSize(data.workshopTitle),
@@ -872,7 +872,9 @@ export default function CheckInPage() {
           <div style={{
             width: '1000px',
             height: '707px',
-            backgroundImage: "url('/certificate_bg.png')",
+            margin: 0,
+            padding: 0,
+            backgroundImage: "url('/certificate_bg.png?v=2')",
             backgroundSize: '100% 100%',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -886,7 +888,7 @@ export default function CheckInPage() {
               left: 0,
               right: 0,
               textAlign: 'center',
-              top: '51%',
+              top: '48.5%',
               transform: 'translateY(-50%)',
               padding: '0 80px',
             }}>
@@ -905,9 +907,9 @@ export default function CheckInPage() {
             <div style={{
               position: 'absolute',
               textAlign: 'center',
-              top: '59.8%',
-              left: '36.2%',
-              width: '28.2%',
+              top: '58.5%',
+              left: '37%',
+              width: '26%',
               transform: 'translateY(-50%)',
             }}>
               <span style={{ 
@@ -916,10 +918,6 @@ export default function CheckInPage() {
                 fontWeight: 'bold',
                 color: '#ffffff',
                 textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
-                display: 'block',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap'
               }}>
                 {data.workshopTitle}
               </span>

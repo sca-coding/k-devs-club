@@ -131,6 +131,8 @@ export function AdminWorkshops() {
   );
 }
 
+import { toLocalISOString } from '@/lib/utils';
+
 // ===== Workshop Form =====
 function WorkshopForm({ workshop, onClose, onSaved }: { workshop: Workshop | null; onClose: () => void; onSaved: () => void }) {
   const [saving, setSaving] = useState(false);
@@ -139,11 +141,11 @@ function WorkshopForm({ workshop, onClose, onSaved }: { workshop: Workshop | nul
     title: workshop?.title ?? '',
     description: workshop?.description ?? '',
     bannerUrl: workshop?.bannerUrl ?? '',
-    startAt: workshop ? new Date(workshop.startAt).toISOString().slice(0, 16) : '',
-    regDeadline: workshop ? new Date(workshop.regDeadline).toISOString().slice(0, 16) : '',
+    startAt: workshop ? toLocalISOString(workshop.startAt) : '',
+    regDeadline: workshop ? toLocalISOString(workshop.regDeadline) : '',
     status: workshop?.status ?? 'upcoming',
     meetLink: workshop?.meetLink ?? '',
-    meetStartAt: workshop?.meetStartAt ? new Date(workshop.meetStartAt).toISOString().slice(0, 16) : '',
+    meetStartAt: workshop?.meetStartAt ? toLocalISOString(workshop.meetStartAt) : '',
   });
 
   async function uploadBanner(file: File) {

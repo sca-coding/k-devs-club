@@ -19,15 +19,18 @@ interface CertificateData {
 
 const getFontSize = (text: string, isPrint = false) => {
   const len = text ? text.length : 0;
-  const baseSize = len <= 15 ? 16 : len <= 25 ? 13 : len <= 35 ? 11 : 9.5;
-  if (isPrint) return `${baseSize}px`;
+  if (isPrint) {
+    const baseSize = len <= 15 ? 24 : len <= 25 ? 20 : len <= 35 ? 17 : 13.5;
+    return `${baseSize}px`;
+  }
+  const baseSize = len <= 15 ? 15 : len <= 25 ? 12 : len <= 35 ? 10 : 8.5;
   return `clamp(${Math.round(baseSize * 0.6)}px, ${baseSize * 0.15}vw, ${baseSize}px)`;
 };
 
 export default function PublicCertificatePage() {
   const params = useParams();
   const id = params.id as string;
-  
+
   const [cert, setCert] = useState<CertificateData | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -60,43 +63,39 @@ export default function PublicCertificatePage() {
 
     const loadScript = () => {
       return new Promise<void>((resolve) => {
-        if ((window as any).html2pdf) {
+        if ((window as any).html2canvas) {
           resolve();
           return;
         }
         const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
         script.onload = () => resolve();
         document.body.appendChild(script);
       });
     };
 
-    toast.info('Generating PDF Certificate...');
+    toast.info('Generating PNG Certificate...');
     loadScript().then(() => {
-      const opt = {
-        margin: 0,
-        filename: `${cert.userName.replace(/\s+/g, '_')}_Certificate.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
-      };
-      
       element.style.display = 'block';
-      (window as any).html2pdf()
-        .from(element)
-        .set(opt)
-        .save()
-        .then(() => {
+
+      // Delay capture by 500ms to let the browser fully render the background image
+      setTimeout(() => {
+        (window as any).html2canvas(element, { useCORS: true, scale: 2 }).then((canvas: HTMLCanvasElement) => {
+          const link = document.createElement('a');
+          link.download = `${cert.userName.replace(/\s+/g, '_')}_Certificate.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
           element.style.display = 'none';
-          toast.success('Certificate downloaded! 🎓');
+          toast.success('Certificate downloaded as PNG! 🎓');
         });
+      }, 500);
     });
   };
 
   const shareOnLinkedIn = () => {
     if (!cert) return;
     const shareUrl = `${window.location.origin}/certificate/${cert.id}`;
-    
+
     // Official LinkedIn share URL
     const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
     window.open(linkedinUrl, '_blank', 'width=600,height=600');
@@ -168,7 +167,7 @@ export default function PublicCertificatePage() {
               onClick={downloadCertificate}
               className="py-2.5 px-4 bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold rounded-xl flex items-center gap-2 text-sm hover:scale-102 transition-transform"
             >
-              <Download className="w-4 h-4" /> Save PDF
+              <Download className="w-4 h-4" /> Save certificate
             </button>
           </div>
         </div>
@@ -181,7 +180,7 @@ export default function PublicCertificatePage() {
             style={{
               maxWidth: '1000px',
               aspectRatio: '1024/724',
-              backgroundImage: "url('/certificate_bg.png')",
+              backgroundImage: "url('/certificate_bg.png?v=2')",
               backgroundSize: '100% 100%',
               backgroundPosition: 'center',
               backgroundRepeat: 'no-repeat',
@@ -191,15 +190,15 @@ export default function PublicCertificatePage() {
             <div
               className="absolute left-0 right-0 text-center"
               style={{
-                top: '51%',
+                top: '48.5%',
                 transform: 'translateY(-50%)',
                 padding: '0 80px',
               }}
             >
-              <span 
-                className="font-bold text-[#e5c158]" 
-                style={{ 
-                  fontFamily: "'Playfair Display', serif", 
+              <span
+                className="font-bold text-[#e5c158]"
+                style={{
+                  fontFamily: "'Playfair Display', serif",
                   fontSize: '44px',
                   letterSpacing: '1.5px',
                   textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
@@ -213,16 +212,16 @@ export default function PublicCertificatePage() {
             <div
               className="absolute text-center"
               style={{
-                top: '59.8%',
-                left: '36.2%',
-                width: '28.2%',
+                top: '58.5%',
+                left: '37%',
+                width: '26%',
                 transform: 'translateY(-50%)',
               }}
             >
-              <span 
-                className="font-semibold text-white block truncate" 
-                style={{ 
-                  fontFamily: "'Cinzel', serif", 
+              <span
+                className="font-semibold text-white block"
+                style={{
+                  fontFamily: "'Cinzel', serif",
                   fontSize: getFontSize(cert.workshopTitle),
                   letterSpacing: '0.3px',
                   textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
@@ -266,11 +265,13 @@ export default function PublicCertificatePage() {
 
       {/* Hidden Certificate Print Template (Guarantees clean high-resolution rendering) */}
       <div id="certificate-print-template" style={{ display: 'none' }}>
-        <div 
+        <div
           style={{
             width: '1000px',
             height: '707px',
-            backgroundImage: "url('/certificate_bg.png')",
+            margin: 0,
+            padding: 0,
+            backgroundImage: "url('/certificate_bg.png?v=2')",
             backgroundSize: '100% 100%',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -286,14 +287,14 @@ export default function PublicCertificatePage() {
               left: 0,
               right: 0,
               textAlign: 'center',
-              top: '51%',
+              top: '48.5%',
               transform: 'translateY(-50%)',
               padding: '0 80px',
             }}
           >
-            <span 
-              style={{ 
-                fontFamily: "'Playfair Display', serif", 
+            <span
+              style={{
+                fontFamily: "'Playfair Display', serif",
                 fontSize: '44px',
                 fontWeight: 'bold',
                 color: '#e5c158',
@@ -309,23 +310,19 @@ export default function PublicCertificatePage() {
             style={{
               position: 'absolute',
               textAlign: 'center',
-              top: '59.8%',
-              left: '36.2%',
-              width: '28.2%',
+              top: '58.5%',
+              left: '37%',
+              width: '26%',
               transform: 'translateY(-50%)',
             }}
           >
-            <span 
-              style={{ 
-                fontFamily: "'Cinzel', serif", 
+            <span
+              style={{
+                fontFamily: "'Cinzel', serif",
                 fontSize: getFontSize(cert.workshopTitle, true),
                 fontWeight: 'bold',
                 color: '#ffffff',
                 textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
-                display: 'block',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap'
               }}
             >
               {cert.workshopTitle}

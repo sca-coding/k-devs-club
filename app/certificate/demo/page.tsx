@@ -7,16 +7,22 @@ import { QRCodeSVG } from 'qrcode.react';
 
 const getFontSize = (text: string, isPrint = false) => {
   const len = text ? text.length : 0;
-  const baseSize = len <= 15 ? 16 : len <= 25 ? 13 : len <= 35 ? 11 : 9.5;
-  if (isPrint) return `${baseSize}px`;
+  if (isPrint) {
+    const baseSize = len <= 15 ? 24 : len <= 25 ? 20 : len <= 35 ? 17 : 13.5;
+    return `${baseSize}px`;
+  }
+  const baseSize = len <= 15 ? 15 : len <= 25 ? 12 : len <= 35 ? 10 : 8.5;
   return `clamp(${Math.round(baseSize * 0.6)}px, ${baseSize * 0.15}vw, ${baseSize}px)`;
 };
 
+import { collection, query, orderBy, limit, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+
 export default function DemoCertificatePage() {
+  const [workshopTitle, setWorkshopTitle] = useState('AI / ML WORKSHOP WITH CLOUD COMPUTING');
   const cert = {
     id: 'demo_sumit_12345',
     userName: 'Sumit Kumar',
-    workshopTitle: 'AI / ML WORKSHOP WITH CLOUD COMPUTING',
     submittedAt: new Date().toISOString(),
   };
 
@@ -24,6 +30,22 @@ export default function DemoCertificatePage() {
 
   useEffect(() => {
     setShareUrl(`${window.location.origin}/certificate/${cert.id}`);
+
+    async function fetchLatestWorkshop() {
+      try {
+        const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'), limit(1));
+        const querySnapshot = await getDocs(q);
+        if (!querySnapshot.empty) {
+          const latestWs = querySnapshot.docs[0].data();
+          if (latestWs && latestWs.title) {
+            setWorkshopTitle(latestWs.title);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching latest workshop:', err);
+      }
+    }
+    fetchLatestWorkshop();
   }, []);
 
   const downloadCertificate = () => {
@@ -32,36 +54,32 @@ export default function DemoCertificatePage() {
 
     const loadScript = () => {
       return new Promise<void>((resolve) => {
-        if ((window as any).html2pdf) {
+        if ((window as any).html2canvas) {
           resolve();
           return;
         }
         const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
         script.onload = () => resolve();
         document.body.appendChild(script);
       });
     };
 
-    toast.info('Generating PDF Certificate...');
+    toast.info('Generating PNG Certificate...');
     loadScript().then(() => {
-      const opt = {
-        margin: 0,
-        filename: `Sumit_Certificate_Demo.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
-      };
-      
       element.style.display = 'block';
-      (window as any).html2pdf()
-        .from(element)
-        .set(opt)
-        .save()
-        .then(() => {
+
+      // Delay capture by 500ms to let the browser fully render the background image
+      setTimeout(() => {
+        (window as any).html2canvas(element, { useCORS: true, scale: 2 }).then((canvas: HTMLCanvasElement) => {
+          const link = document.createElement('a');
+          link.download = `Sumit_Certificate_Demo.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
           element.style.display = 'none';
-          toast.success('Certificate downloaded! 🎓');
+          toast.success('Certificate downloaded as PNG! 🎓');
         });
+      }, 500);
     });
   };
 
@@ -101,7 +119,7 @@ export default function DemoCertificatePage() {
               onClick={downloadCertificate}
               className="py-2.5 px-4 bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold rounded-xl flex items-center gap-2 text-sm hover:scale-102 transition-transform"
             >
-              <Download className="w-4 h-4" /> Save PDF
+              <Download className="w-4 h-4" /> Save pic
             </button>
           </div>
         </div>
@@ -114,7 +132,7 @@ export default function DemoCertificatePage() {
             style={{
               maxWidth: '1000px',
               aspectRatio: '1024/724',
-              backgroundImage: "url('/certificate_bg.png')",
+              backgroundImage: "url('/certificate_bg.png?v=2')",
               backgroundSize: '100% 100%',
               backgroundPosition: 'center',
               backgroundRepeat: 'no-repeat',
@@ -124,15 +142,15 @@ export default function DemoCertificatePage() {
             <div
               className="absolute left-0 right-0 text-center"
               style={{
-                top: '51%',
+                top: '48.5%',
                 transform: 'translateY(-50%)',
                 padding: '0 80px',
               }}
             >
-              <span 
-                className="font-bold text-[#e5c158]" 
-                style={{ 
-                  fontFamily: "'Playfair Display', serif", 
+              <span
+                className="font-bold text-[#e5c158]"
+                style={{
+                  fontFamily: "'Playfair Display', serif",
                   fontSize: '44px',
                   letterSpacing: '1.5px',
                   textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
@@ -146,23 +164,23 @@ export default function DemoCertificatePage() {
             <div
               className="absolute text-center"
               style={{
-                top: '59.8%',
-                left: '36.2%',
-                width: '28.2%',
+                top: '58.5%',
+                left: '37%',
+                width: '26%',
                 transform: 'translateY(-50%)',
               }}
             >
-              <span 
-                className="font-semibold text-white block truncate" 
-                style={{ 
-                  fontFamily: "'Cinzel', serif", 
-                  fontSize: getFontSize(cert.workshopTitle),
+              <span
+                className="font-semibold text-white block"
+                style={{
+                  fontFamily: "'Cinzel', serif",
+                  fontSize: getFontSize(workshopTitle),
                   letterSpacing: '0.3px',
                   textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
                 }}
-                title={cert.workshopTitle}
+                title={workshopTitle}
               >
-                {cert.workshopTitle}
+                {workshopTitle}
               </span>
             </div>
 
@@ -199,11 +217,13 @@ export default function DemoCertificatePage() {
 
       {/* Hidden Certificate Print Template */}
       <div id="certificate-print-template" style={{ display: 'none' }}>
-        <div 
+        <div
           style={{
             width: '1000px',
             height: '707px',
-            backgroundImage: "url('/certificate_bg.png')",
+            margin: 0,
+            padding: 0,
+            backgroundImage: "url('/certificate_bg.png?v=2')",
             backgroundSize: '100% 100%',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -219,14 +239,14 @@ export default function DemoCertificatePage() {
               left: 0,
               right: 0,
               textAlign: 'center',
-              top: '51%',
+              top: '48.5%',
               transform: 'translateY(-50%)',
               padding: '0 80px',
             }}
           >
-            <span 
-              style={{ 
-                fontFamily: "'Playfair Display', serif", 
+            <span
+              style={{
+                fontFamily: "'Playfair Display', serif",
                 fontSize: '44px',
                 fontWeight: 'bold',
                 color: '#e5c158',
@@ -242,26 +262,22 @@ export default function DemoCertificatePage() {
             style={{
               position: 'absolute',
               textAlign: 'center',
-              top: '59.8%',
-              left: '36.2%',
-              width: '28.2%',
+              top: '58.5%',
+              left: '37%',
+              width: '26%',
               transform: 'translateY(-50%)',
             }}
           >
-            <span 
-              style={{ 
-                fontFamily: "'Cinzel', serif", 
-                fontSize: getFontSize(cert.workshopTitle, true),
+            <span
+              style={{
+                fontFamily: "'Cinzel', serif",
+                fontSize: getFontSize(workshopTitle, true),
                 fontWeight: 'bold',
                 color: '#ffffff',
                 textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
-                display: 'block',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap'
               }}
             >
-              {cert.workshopTitle}
+              {workshopTitle}
             </span>
           </div>
 
