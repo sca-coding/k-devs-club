@@ -2,8 +2,9 @@
 
 import { useEffect, useState, useRef } from 'react';
 import { useParams } from 'next/navigation';
-import { CheckCircle2, User, Mail, Building2, Phone, Sparkles, LogIn, ExternalLink, HelpCircle, ArrowRight, Award, Trophy, Timer, Download, Share2, Eye, Loader2, Play, X } from 'lucide-react';
+import { CheckCircle2, User, Mail, Building2, Phone, Sparkles, LogIn, ExternalLink, HelpCircle, ArrowRight, Award, Trophy, Timer, Download, Share2, Eye, Loader2, Play, X, Linkedin } from 'lucide-react';
 import { toast } from 'sonner';
+import { QRCodeSVG } from 'qrcode.react';
 
 interface QuizDetails {
   id: string;
@@ -59,6 +60,13 @@ interface CheckInData {
   userAttempt?: UserAttempt | null;
 }
 
+const getFontSize = (text: string, isPrint = false) => {
+  const len = text ? text.length : 0;
+  const baseSize = len <= 15 ? 16 : len <= 25 ? 13 : len <= 35 ? 11 : 9.5;
+  if (isPrint) return `${baseSize}px`;
+  return `clamp(${Math.round(baseSize * 0.6)}px, ${baseSize * 0.15}vw, ${baseSize}px)`;
+};
+
 export default function CheckInPage() {
   const params = useParams();
   const code = params.code as string;
@@ -80,6 +88,7 @@ export default function CheckInPage() {
   const [startingQuiz, setStartingQuiz] = useState(false);
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
   const [showCert, setShowCert] = useState(false);
+  const [shareUrl, setShareUrl] = useState('');
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   async function loadData() {
@@ -115,6 +124,12 @@ export default function CheckInPage() {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && data?.quizDetails) {
+      setShareUrl(`${window.location.origin}/certificate/${data.quizDetails.id}_${code}`);
+    }
+  }, [data, code]);
 
   // Timer loop for active quiz
   useEffect(() => {
@@ -366,11 +381,11 @@ export default function CheckInPage() {
     toast.info('Generating PDF Certificate...');
     loadScript().then(() => {
       const opt = {
-        margin: 0.1,
+        margin: 0,
         filename: `${data.name.replace(/\s+/g, '_')}_Certificate.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { scale: 2, useCORS: true },
-        jsPDF: { unit: 'in', format: 'letter', orientation: 'landscape' }
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
       };
       // Temporary unhide for rendering
       element.style.display = 'block';
@@ -383,6 +398,14 @@ export default function CheckInPage() {
           toast.success('Certificate downloaded! 🎓');
         });
     });
+  };
+
+  const shareOnLinkedIn = () => {
+    if (!data || !attempt) return;
+    const attemptId = `${data.quizDetails?.id || ''}_${code}`;
+    const shareUrl = `${window.location.origin}/certificate/${attemptId}`;
+    const linkedinUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+    window.open(linkedinUrl, '_blank', 'width=600,height=600');
   };
 
   if (loading) {
@@ -727,53 +750,118 @@ export default function CheckInPage() {
       {/* Certificate Modal Preview */}
       {showCert && attempt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setShowCert(false)}>
+          {/* Google fonts for certificate decoration */}
+          <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+          
           <div className="max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-end mb-2">
               <button onClick={() => setShowCert(false)} className="text-white hover:text-gray-300"><X className="w-6 h-6" /></button>
             </div>
-            {/* Certificate Preview Card */}
+            
+            {/* Certificate Preview Card (Responsive using Aspect Ratio & Clamp font sizes) */}
             <div 
-              className="rounded-2xl text-black text-center font-sans shadow-2xl relative"
+              className="rounded-2xl text-black shadow-2xl relative w-full"
               style={{
                 backgroundImage: "url('/certificate_bg.png')",
                 backgroundSize: '100% 100%',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
-                aspectRatio: '1/1',
-                padding: '90px 40px 60px 40px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center',
+                aspectRatio: '1024/724',
               }}
             >
-              <div className="font-serif text-2xl font-extrabold text-yellow-700">Certificate of Completion</div>
-              <p className="text-gray-500 italic text-xs mt-2">This is proudly presented to</p>
-              <h2 className="text-xl font-bold border-b border-gray-300 inline-block pb-0.5 px-6 mx-auto mt-2">{data.name}</h2>
-              <p className="text-gray-500 text-xs mt-2">for successfully completing the evaluation quiz for</p>
-              <h3 className="text-sm font-bold text-gray-900 mt-1">{data.workshopTitle}</h3>
-              <p className="text-gray-500 text-[10px] mt-1">
-                Score: <span className="font-bold text-gray-800">{attempt.score} / {attempt.totalQuestions}</span> ({attempt.percentage}%)
-              </p>
-              <div className="flex justify-between items-center pt-6 text-[10px] text-gray-500 px-4 mt-auto">
-                <div>
-                  <div className="font-mono text-gray-800">K-{'{devs}'} Board</div>
-                  <div className="border-t border-gray-300 pt-0.5">Authorized Signature</div>
-                </div>
-                <div>
-                  <div className="font-medium text-gray-800">
-                    {attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleDateString() : new Date().toLocaleDateString()}
-                  </div>
-                  <div className="border-t border-gray-300 pt-0.5">Date</div>
-                </div>
+              {/* Dynamic Participant Name */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  right: 0,
+                  textAlign: 'center',
+                  top: '51%',
+                  transform: 'translateY(-50%)',
+                  padding: '0 8%',
+                }}
+              >
+                <span 
+                  className="font-bold text-[#e5c158]" 
+                  style={{ 
+                    fontFamily: "'Playfair Display', serif", 
+                    fontSize: 'clamp(14px, 4.2vw, 44px)',
+                    letterSpacing: '1.5px',
+                    textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
+                  }}
+                >
+                  {data.name}
+                </span>
+              </div>
+
+              {/* Dynamic Workshop Title */}
+              <div
+                style={{
+                  position: 'absolute',
+                  textAlign: 'center',
+                  top: '59.8%',
+                  left: '36.2%',
+                  width: '28.2%',
+                  transform: 'translateY(-50%)',
+                }}
+              >
+                <span 
+                  className="font-semibold text-white block truncate" 
+                  style={{ 
+                    fontFamily: "'Cinzel', serif", 
+                    fontSize: getFontSize(data.workshopTitle),
+                    letterSpacing: '0.3px',
+                    textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+                  }}
+                  title={data.workshopTitle}
+                >
+                  {data.workshopTitle}
+                </span>
+              </div>
+
+              {/* Dynamic Verification QR Code (Centered below Dean signature) */}
+              <div
+                className="absolute bg-white p-0.5 rounded shadow-sm border border-slate-200"
+                style={{
+                  bottom: '3.5%',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  width: '6.5%',
+                  height: '9.2%',
+                  minWidth: '42px',
+                  minHeight: '42px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {shareUrl && (
+                  <QRCodeSVG
+                    value={shareUrl}
+                    size={40}
+                    style={{ width: '100%', height: '100%' }}
+                    level="H"
+                    bgColor="#ffffff"
+                    fgColor="#000000"
+                  />
+                )}
               </div>
             </div>
 
-            <button
-              onClick={downloadCertificate}
-              className="mt-4 w-full py-3 bg-[#00f2fe] text-black font-bold rounded-xl flex items-center justify-center gap-2 hover:scale-102 transition-transform"
-            >
-              <Download className="w-4 h-4" /> Download PDF Certificate
-            </button>
+            <div className="flex gap-3 mt-4">
+              <button
+                onClick={shareOnLinkedIn}
+                className="flex-1 py-3 bg-[#0a66c2] text-white font-bold rounded-xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity text-sm"
+              >
+                <Linkedin className="w-4 h-4" /> Share on LinkedIn
+              </button>
+              <button
+                onClick={downloadCertificate}
+                className="flex-1 py-3 bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold rounded-xl flex items-center justify-center gap-2 hover:scale-102 transition-transform text-sm"
+              >
+                <Download className="w-4 h-4" /> Download PDF
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -782,42 +870,87 @@ export default function CheckInPage() {
       {attempt && (
         <div id="certificate-print-template" style={{ display: 'none' }}>
           <div style={{
-            width: '800px',
-            height: '800px',
+            width: '1000px',
+            height: '707px',
             backgroundImage: "url('/certificate_bg.png')",
             backgroundSize: '100% 100%',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
-            padding: '120px 80px 80px 80px',
-            color: '#000000',
-            fontFamily: 'serif',
-            textAlign: 'center',
+            position: 'relative',
+            color: '#ffffff',
             boxSizing: 'border-box',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            position: 'relative'
           }}>
-            <div style={{ fontSize: '36px', fontWeight: 'bold', color: '#b7791f', marginBottom: '10px' }}>Certificate of Achievement</div>
-            <div style={{ fontSize: '14px', textTransform: 'uppercase', letterSpacing: '2px', color: '#718096', marginBottom: '30px' }}>K-{'{devs}'} Event Evaluation</div>
-            <div style={{ fontSize: '16px', fontStyle: 'italic', color: '#4a5568', marginBottom: '10px' }}>This is proudly presented to</div>
-            <div style={{ fontSize: '32px', fontWeight: 'bold', color: '#1a202c', marginBottom: '15px', borderBottom: '2px solid #cbd5e0', display: 'inline-block', padding: '0 40px', marginLeft: 'auto', marginRight: 'auto' }}>{data.name}</div>
-            <div style={{ fontSize: '15px', color: '#4a5568', marginBottom: '10px' }}>for successfully completing the evaluation quiz for</div>
-            <div style={{ fontSize: '20px', fontWeight: 'bold', color: '#2d3748', marginBottom: '20px' }}>{data.workshopTitle}</div>
-            <div style={{ fontSize: '14px', color: '#718096', marginBottom: '40px' }}>
-              With an evaluation score of <span style={{ fontWeight: 'bold', color: '#2f855a' }}>{attempt.score} / {attempt.totalQuestions}</span> ({attempt.percentage}%)
+            {/* Dynamic Participant Name */}
+            <div style={{
+              position: 'absolute',
+              left: 0,
+              right: 0,
+              textAlign: 'center',
+              top: '51%',
+              transform: 'translateY(-50%)',
+              padding: '0 80px',
+            }}>
+              <span style={{ 
+                fontFamily: "'Playfair Display', serif", 
+                fontSize: '44px',
+                fontWeight: 'bold',
+                color: '#e5c158',
+                textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
+              }}>
+                {data.name}
+              </span>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0 60px', marginTop: 'auto', fontSize: '12px', color: '#718096' }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontFamily: 'monospace', color: '#2d3748', marginBottom: '5px' }}>K-{'{devs}'} Board</div>
-                <div style={{ borderTop: '1px solid #cbd5e0', width: '150px', paddingTop: '5px' }}>Authorized Signature</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ color: '#2d3748', marginBottom: '5px' }}>
-                  {attempt.submittedAt ? new Date(attempt.submittedAt).toLocaleDateString() : new Date().toLocaleDateString()}
-                </div>
-                <div style={{ borderTop: '1px solid #cbd5e0', width: '150px', paddingTop: '5px' }}>Date</div>
-              </div>
+
+            {/* Dynamic Workshop Title */}
+            <div style={{
+              position: 'absolute',
+              textAlign: 'center',
+              top: '59.8%',
+              left: '36.2%',
+              width: '28.2%',
+              transform: 'translateY(-50%)',
+            }}>
+              <span style={{ 
+                fontFamily: "'Cinzel', serif", 
+                fontSize: getFontSize(data.workshopTitle, true),
+                fontWeight: 'bold',
+                color: '#ffffff',
+                textShadow: '1px 1px 2px rgba(0,0,0,0.5)',
+                display: 'block',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap'
+              }}>
+                {data.workshopTitle}
+              </span>
+            </div>
+
+            {/* Dynamic Verification QR Code (Centered below Dean signature) */}
+            <div style={{
+              position: 'absolute',
+              bottom: '3.5%',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              width: '65px',
+              height: '65px',
+              backgroundColor: '#ffffff',
+              padding: '4px',
+              borderRadius: '8px',
+              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+              border: '1px solid #e2e8f0',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              {shareUrl && (
+                <QRCodeSVG
+                  value={shareUrl}
+                  size={57}
+                  level="H"
+                  bgColor="#ffffff"
+                  fgColor="#000000"
+                />
+              )}
             </div>
           </div>
         </div>
