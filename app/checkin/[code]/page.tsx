@@ -88,11 +88,29 @@ export default function CheckInPage() {
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [quizTimeLeft, setQuizTimeLeft] = useState(0);
   const [attempt, setAttempt] = useState<UserAttempt | null>(null);
+  const [top3, setTop3] = useState<any[]>([]);
   const [startingQuiz, setStartingQuiz] = useState(false);
   const [submittingQuiz, setSubmittingQuiz] = useState(false);
   const [showCert, setShowCert] = useState(false);
   const [shareUrl, setShareUrl] = useState('');
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    const quizId = data?.quizDetails?.id;
+    if (quizStep === 'result' && quizId) {
+      (async () => {
+        try {
+          const res = await fetch(`/api/quiz/leaderboard?quizId=${quizId}`);
+          if (res.ok) {
+            const resData = await res.json();
+            setTop3(resData.top3 || []);
+          }
+        } catch (e) {
+          console.error('Error fetching leaderboard:', e);
+        }
+      })();
+    }
+  }, [quizStep, data]);
 
   async function loadData() {
     try {
@@ -693,6 +711,52 @@ export default function CheckInPage() {
                       <h3 className="text-xl font-bold">Quiz Completed!</h3>
                       <p className="text-muted-custom text-xs mt-1">You have already completed this quiz.</p>
                     </div>
+
+                    {/* Top 3 Winners Section */}
+                    {top3.length > 0 && (
+                      <div className="space-y-3 text-left border-b border-white/5 pb-6">
+                        <h4 className="text-xs font-bold text-[#00f2fe] tracking-wider uppercase text-center flex items-center justify-center gap-1.5">
+                          🏆 Top 3 Winners
+                        </h4>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {top3.map((w) => {
+                            const isGold = w.rank === 1;
+                            const isSilver = w.rank === 2;
+                            const isBronze = w.rank === 3;
+                            const cardClass = isGold
+                              ? 'border-yellow-500/30 bg-gradient-to-b from-yellow-500/10 to-transparent'
+                              : isSilver
+                              ? 'border-slate-400/30 bg-gradient-to-b from-slate-400/10 to-transparent'
+                              : 'border-amber-600/30 bg-gradient-to-b from-amber-600/10 to-transparent';
+                            const medal = isGold ? '🥇' : isSilver ? '🥈' : '🥉';
+                            
+                            const formatDur = (secs: number) => {
+                              if (!secs) return '0s';
+                              const m = Math.floor(secs / 60);
+                              const s = secs % 60;
+                              return m > 0 ? `${m}m ${s}s` : `${s}s`;
+                            };
+
+                            return (
+                              <div key={w.id} className={`rounded-xl border p-3 text-center relative ${cardClass}`}>
+                                <span className="absolute top-1.5 right-1.5 text-lg">{medal}</span>
+                                <div className="text-[9px] font-bold uppercase tracking-wider text-muted-custom">Rank #{w.rank}</div>
+                                <div className="font-bold text-white text-xs truncate mt-1">{w.userName}</div>
+                                <div className="mt-2 space-y-0.5 text-left text-[10px] text-muted-custom">
+                                  <div className="flex justify-between"><span>Marks:</span> <span className="text-white font-semibold">{w.score}/{w.totalQuestions}</span></div>
+                                  <div className="flex justify-between"><span>Time:</span> <span className="text-white font-semibold">{formatDur(w.duration)}</span></div>
+                                  <div className="flex justify-between"><span>Correct:</span> <span className="text-green-400 font-semibold">{w.correct}</span></div>
+                                  <div className="flex justify-between"><span>Wrong:</span> <span className="text-red-400 font-semibold">{w.wrong}</span></div>
+                                </div>
+                                <div className="text-[8px] text-muted-custom mt-2 border-t border-white/5 pt-1.5 text-center">
+                                  {w.submittedAt ? new Date(w.submittedAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'}) : '—'}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
 
                     {/* Score Card */}
                     <div className="grid grid-cols-3 gap-2 bg-white/5 p-4 rounded-xl border border-white/5">

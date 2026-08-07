@@ -236,7 +236,6 @@ async function autoSubmitQuiz(quizId: string, attemptId: string, startedAt: stri
 
   let totalQuestions = 0;
   let correct = 0;
-  let wrong = 0;
 
   questionsSnapshot.forEach((qDoc) => {
     totalQuestions++;
@@ -246,15 +245,13 @@ async function autoSubmitQuiz(quizId: string, attemptId: string, startedAt: stri
 
     if (userOpt === correctOpt) {
       correct++;
-    } else if (userOpt) {
-      wrong++;
-    } else {
-      wrong++; // Unanswered questions count as wrong/unanswered
     }
   });
 
+  const wrong = totalQuestions - correct;
   const percentage = totalQuestions > 0 ? Math.round((correct / totalQuestions) * 100) : 0;
   const submittedAt = new Date().toISOString();
+  const duration = Math.max(0, Math.round((new Date(submittedAt).getTime() - new Date(startedAt).getTime()) / 1000));
 
   const finalData = {
     completed: true,
@@ -263,6 +260,9 @@ async function autoSubmitQuiz(quizId: string, attemptId: string, startedAt: stri
     percentage,
     answers,
     submittedAt,
+    correct,
+    wrong,
+    duration,
   };
 
   await adminDb.collection('quiz_attempts').doc(attemptId).update(finalData);

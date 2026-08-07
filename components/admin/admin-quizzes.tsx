@@ -784,79 +784,170 @@ function QuestionForm({ quizId, question, nextOrderNo, onClose, onSaved }: { qui
 }
 
 // ===== Participants Modal =====
+import { Trophy } from 'lucide-react';
+
 function ParticipantsModal({ quiz, onClose }: { quiz: Quiz; onClose: () => void }) {
-  const [attempts, setAttempts] = useState<UserAttempt[]>([]);
+  const [leaderboard, setLeaderboard] = useState<any[]>([]);
+  const [top3, setTop3] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        const token = await auth.currentUser?.getIdToken();
-        const res = await fetch(`/api/admin/quizzes/attempts?quizId=${quiz.id}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error('Failed to load participants');
-        const list = await res.json();
-        setAttempts(list);
+        const res = await fetch(`/api/quiz/leaderboard?quizId=${quiz.id}`);
+        if (!res.ok) throw new Error('Failed to load leaderboard');
+        const data = await res.json();
+        setLeaderboard(data.leaderboard || []);
+        setTop3(data.top3 || []);
       } catch (e: any) {
-        toast.error(e.message || 'Failed to load participants');
+        toast.error(e.message || 'Failed to load leaderboard');
       } finally {
         setLoading(false);
       }
     })();
   }, [quiz.id]);
 
+  const formatDuration = (secs: number) => {
+    if (!secs) return '0s';
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  };
+
+  const formatTime = (isoString: string | null) => {
+    if (!isoString) return '—';
+    return new Date(isoString).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" onClick={onClose}>
-      <div className="glass-card max-w-3xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="glass-card max-w-4xl w-full p-8 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-xl font-semibold">Quiz Participants: {quiz.title}</h3>
-            <p className="text-xs text-muted-custom">{attempts.length} attempts recorded (Sorted by Score Descending)</p>
+            <h3 className="text-xl font-semibold">Quiz Members &amp; Leaderboard: {quiz.title}</h3>
+            <p className="text-xs text-muted-custom">{leaderboard.length} participants recorded</p>
           </div>
           <button onClick={onClose}><X className="w-5 h-5 text-muted-custom hover:text-white" /></button>
         </div>
 
         {loading ? (
           <div className="flex justify-center py-12"><Loader2 className="w-8 h-8 accent-text animate-spin" /></div>
-        ) : attempts.length === 0 ? (
-          <p className="text-muted-custom text-center py-12">No attempts recorded yet.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead>
-                <tr className="text-muted-custom border-b border-white/5">
-                  <th className="pb-3 pr-4">Rank</th>
-                  <th className="pb-3 pr-4">Name</th>
-                  <th className="pb-3 pr-4">QR Code / ID</th>
-                  <th className="pb-3 pr-4">Score</th>
-                  <th className="pb-3 pr-4">Percentage</th>
-                  <th className="pb-3 pr-4">Date/Time</th>
-                  <th className="pb-3 text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {attempts.map((att, idx) => (
-                  <tr key={att.id} className="border-b border-white/5">
-                    <td className="py-3 pr-4 font-semibold font-mono text-[#00f2fe]">#{idx + 1}</td>
-                    <td className="py-3 pr-4 font-semibold">{att.userName}</td>
-                    <td className="py-3 pr-4 text-muted-custom font-mono text-xs">{att.qrCode}</td>
-                    <td className="py-3 pr-4">{att.score} / {att.totalQuestions}</td>
-                    <td className="py-3 pr-4 text-green-400 font-bold">{att.percentage}%</td>
-                    <td className="py-3 pr-4 text-muted-custom text-xs">
-                      {att.submittedAt ? new Date(att.submittedAt).toLocaleString() : new Date(att.startedAt).toLocaleString()}
-                    </td>
-                    <td className="py-3 text-right">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-                        att.completed ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-400'
-                      }`}>
-                        {att.completed ? 'Completed' : 'In Progress'}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="space-y-8">
+            {/* Top 3 Winners Cards */}
+            {top3.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* 1st Place (Golden) */}
+                {top3[0] && (
+                  <div className="relative overflow-hidden rounded-xl border border-yellow-500/30 bg-gradient-to-br from-yellow-500/15 via-yellow-500/5 to-transparent p-5 flex flex-col items-center text-center shadow-lg shadow-yellow-500/5 animate-in zoom-in-95 duration-300">
+                    <div className="absolute top-2 right-2 text-2xl">🥇</div>
+                    <div className="w-12 h-12 rounded-full bg-yellow-500/10 flex items-center justify-center border border-yellow-500/30 mb-3">
+                      <Trophy className="w-6 h-6 text-yellow-400" />
+                    </div>
+                    <span className="text-xs font-bold text-yellow-400 tracking-wider uppercase">1st Place</span>
+                    <h4 className="font-bold text-white text-lg mt-1">{top3[0].userName}</h4>
+                    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-custom">
+                      <div>Marks: <span className="text-white font-bold">{top3[0].score}/{top3[0].totalQuestions}</span></div>
+                      <div>Time: <span className="text-white font-bold">{formatDuration(top3[0].duration)}</span></div>
+                      <div>Correct: <span className="text-green-400 font-bold">{top3[0].correct}</span></div>
+                      <div>Wrong: <span className="text-red-400 font-bold">{top3[0].wrong}</span></div>
+                    </div>
+                    <div className="text-[10px] text-muted-custom mt-3">Submitted at: {formatTime(top3[0].submittedAt)}</div>
+                  </div>
+                )}
+
+                {/* 2nd Place (Silver) */}
+                {top3[1] && (
+                  <div className="relative overflow-hidden rounded-xl border border-slate-400/30 bg-gradient-to-br from-slate-400/15 via-slate-400/5 to-transparent p-5 flex flex-col items-center text-center shadow-lg shadow-slate-400/5 animate-in zoom-in-95 duration-300 delay-75">
+                    <div className="absolute top-2 right-2 text-2xl">🥈</div>
+                    <div className="w-12 h-12 rounded-full bg-slate-400/10 flex items-center justify-center border border-slate-400/30 mb-3">
+                      <Trophy className="w-6 h-6 text-slate-300" />
+                    </div>
+                    <span className="text-xs font-bold text-slate-300 tracking-wider uppercase">2nd Place</span>
+                    <h4 className="font-bold text-white text-lg mt-1">{top3[1].userName}</h4>
+                    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-custom">
+                      <div>Marks: <span className="text-white font-bold">{top3[1].score}/{top3[1].totalQuestions}</span></div>
+                      <div>Time: <span className="text-white font-bold">{formatDuration(top3[1].duration)}</span></div>
+                      <div>Correct: <span className="text-green-400 font-bold">{top3[1].correct}</span></div>
+                      <div>Wrong: <span className="text-red-400 font-bold">{top3[1].wrong}</span></div>
+                    </div>
+                    <div className="text-[10px] text-muted-custom mt-3">Submitted at: {formatTime(top3[1].submittedAt)}</div>
+                  </div>
+                )}
+
+                {/* 3rd Place (Bronze) */}
+                {top3[2] && (
+                  <div className="relative overflow-hidden rounded-xl border border-amber-600/30 bg-gradient-to-br from-amber-600/15 via-amber-600/5 to-transparent p-5 flex flex-col items-center text-center shadow-lg shadow-amber-600/5 animate-in zoom-in-95 duration-300 delay-100">
+                    <div className="absolute top-2 right-2 text-2xl">🥉</div>
+                    <div className="w-12 h-12 rounded-full bg-amber-600/10 flex items-center justify-center border border-amber-600/30 mb-3">
+                      <Trophy className="w-6 h-6 text-amber-600" />
+                    </div>
+                    <span className="text-xs font-bold text-amber-600 tracking-wider uppercase">3rd Place</span>
+                    <h4 className="font-bold text-white text-lg mt-1">{top3[2].userName}</h4>
+                    <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-custom">
+                      <div>Marks: <span className="text-white font-bold">{top3[2].score}/{top3[2].totalQuestions}</span></div>
+                      <div>Time: <span className="text-white font-bold">{formatDuration(top3[2].duration)}</span></div>
+                      <div>Correct: <span className="text-green-400 font-bold">{top3[2].correct}</span></div>
+                      <div>Wrong: <span className="text-red-400 font-bold">{top3[2].wrong}</span></div>
+                    </div>
+                    <div className="text-[10px] text-muted-custom mt-3">Submitted at: {formatTime(top3[2].submittedAt)}</div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Complete Results Table */}
+            {leaderboard.length === 0 ? (
+              <p className="text-muted-custom text-center py-12">No attempts recorded yet.</p>
+            ) : (
+              <div className="overflow-x-auto border border-white/5 rounded-xl">
+                <table className="w-full text-sm text-left">
+                  <thead>
+                    <tr className="text-muted-custom bg-white/5 border-b border-white/5">
+                      <th className="py-3 px-4">Rank</th>
+                      <th className="py-3 px-4">Member Name</th>
+                      <th className="py-3 px-4 text-center">Total Marks</th>
+                      <th className="py-3 px-4 text-center text-green-400">Correct</th>
+                      <th className="py-3 px-4 text-center text-red-400">Wrong</th>
+                      <th className="py-3 px-4 text-center">Total Qs</th>
+                      <th className="py-3 px-4 text-center">Duration</th>
+                      <th className="py-3 px-4">Submission Time</th>
+                      <th className="py-3 px-4 text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {leaderboard.map((att) => {
+                      const medal = att.rank === 1 ? '🥇' : att.rank === 2 ? '🥈' : att.rank === 3 ? '🥉' : null;
+                      return (
+                        <tr key={att.id} className={`border-b border-white/5 hover:bg-white/5 transition-colors ${
+                          att.rank <= 3 ? 'bg-white/[0.02]' : ''
+                        }`}>
+                          <td className="py-3 px-4 font-semibold font-mono text-[#00f2fe]">
+                            {medal ? <span className="text-lg mr-1">{medal}</span> : `#${att.rank}`}
+                          </td>
+                          <td className="py-3 px-4 font-semibold">{att.userName}</td>
+                          <td className="py-3 px-4 text-center font-bold">{att.score}</td>
+                          <td className="py-3 px-4 text-center text-green-400 font-semibold">{att.completed ? att.correct : '—'}</td>
+                          <td className="py-3 px-4 text-center text-red-400 font-semibold">{att.completed ? att.wrong : '—'}</td>
+                          <td className="py-3 px-4 text-center text-muted-custom">{att.totalQuestions}</td>
+                          <td className="py-3 px-4 text-center font-medium">{att.completed ? formatDuration(att.duration) : '—'}</td>
+                          <td className="py-3 px-4 text-muted-custom text-xs">
+                            {att.completed ? new Date(att.submittedAt).toLocaleString() : '—'}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                              att.completed ? 'bg-green-500/15 text-green-400' : 'bg-yellow-500/15 text-yellow-400'
+                            }`}>
+                              {att.completed ? 'Submitted' : 'In Progress'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         )}
       </div>
