@@ -19,7 +19,7 @@ async function verifyAdmin(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     await verifyAdmin(req);
-    const { workshopId, mode, testEmail, customMessage } = await req.json();
+    const { workshopId, mode, testEmail, emailTemplate } = await req.json();
 
     if (!workshopId) {
       return NextResponse.json({ error: 'workshopId is required' }, { status: 400 });
@@ -73,9 +73,22 @@ export async function POST(req: NextRequest) {
     const getHtmlContent = (userName: string, passcode: string, qrCode: string) => {
       const origin = req.nextUrl.origin;
       const checkInUrl = `${origin}/checkin/${qrCode}`;
-      const messageBody = customMessage 
-        ? customMessage.replace(/\n/g, '<br />')
-        : `We are excited to welcome you to our upcoming workshop: <strong>${workshop.title}</strong>!`;
+      
+      let parsedBody = emailTemplate || '';
+      if (!parsedBody) {
+        parsedBody = `Dear {{name}},\n\nWe are excited to welcome you to our upcoming workshop: {{workshopTitle}}!\n\n🗓️ Event Details:\n• Date & Time: {{date}}\n• Venue: {{venue}}\n\n🚀 Event Access Steps:\n1. Click the "View Ticket & Join Event" button below to open your dashboard.\n2. On your dashboard, a direct "Join Workshop" link will become active. Make sure to attend using your registered KIIT Mail ID.\n3. Once the workshop concludes, a live Quiz will start on the same dashboard.\n4. Complete the Quiz, and upon passing, your verified instant certificate will be generated and available for download immediately!\n\nYour Entry Passcode: {{passcode}}\nVerification ID: {{verificationId}}`;
+      }
+
+      parsedBody = parsedBody
+        .replace(/{{name}}/g, userName)
+        .replace(/{{workshopTitle}}/g, workshop.title || '')
+        .replace(/{{date}}/g, parsedDate)
+        .replace(/{{venue}}/g, workshop.venue || 'Online Mode')
+        .replace(/{{passcode}}/g, passcode)
+        .replace(/{{verificationId}}/g, qrCode)
+        .replace(/{{checkInUrl}}/g, checkInUrl);
+
+      const formattedBody = parsedBody.replace(/\n/g, '<br />');
 
       return `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #21262d; border-radius: 12px; background-color: #0d1117; color: #ffffff;">
@@ -84,36 +97,12 @@ export async function POST(req: NextRequest) {
             <p style="color: #8b949e; font-size: 13px; margin: 5px 0 0 0;">School of Computer Application, KIIT</p>
           </div>
           
-          <div style="border-top: 1px solid #21262d; padding-top: 20px;">
-            <p style="font-size: 15px; line-height: 1.6; color: #c9d1d9;">Dear <strong>${userName}</strong>,</p>
-            <p style="font-size: 15px; line-height: 1.6; color: #c9d1d9;">${messageBody}</p>
-            
-            <div style="background: rgba(0, 242, 254, 0.1); border-left: 4px solid #00f2fe; padding: 15px; margin: 20px 0; border-radius: 4px;">
-              <h4 style="margin: 0 0 10px 0; color: #00f2fe; font-size: 15px;">🗓️ Event Details:</h4>
-              <p style="margin: 0 0 5px 0; font-size: 14px; color: #c9d1d9;"><strong>Date &amp; Time:</strong> ${parsedDate}</p>
-              <p style="margin: 0; font-size: 14px; color: #c9d1d9;"><strong>Venue:</strong> ${workshop.venue || 'Online Mode'}</p>
-            </div>
-
-            <h4 style="color: #58a6ff; font-size: 16px; margin: 25px 0 10px 0; border-bottom: 1px solid #21262d; padding-bottom: 5px;">🚀 Event Access Steps:</h4>
-            <ol style="padding-left: 20px; font-size: 14px; line-height: 1.8; color: #c9d1d9; margin: 0 0 20px 0;">
-              <li><strong>Scan your ticket QR code</strong> or click the <strong>"View Ticket &amp; Join Event"</strong> button below to open your dashboard.</li>
-              <li>On your dashboard, a direct <strong>"Join Workshop"</strong> link will become active. Make sure to attend using your registered <strong>KIIT Mail ID</strong>.</li>
-              <li>Once the workshop concludes, a live <strong>Quiz</strong> will start on the same dashboard.</li>
-              <li>Complete the Quiz, and upon passing, your verified **instant certificate** will be generated and available for download immediately!</li>
-            </ol>
+          <div style="border-top: 1px solid #21262d; padding-top: 20px; line-height: 1.6; color: #c9d1d9; font-size: 14px;">
+            ${formattedBody}
 
             <div style="text-align: center; margin: 25px 0;">
               <a href="${checkInUrl}" style="background-color: #00f2fe; color: #000000; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 8px; font-size: 14px; display: inline-block;">🎟️ View Ticket &amp; Join Event</a>
             </div>
-
-            <div style="background: #161b22; border: 1px solid #30363d; padding: 20px; border-radius: 8px; text-align: center; margin: 25px 0;">
-              <p style="margin: 0 0 8px 0; font-size: 13px; color: #8b949e; text-transform: uppercase; tracking-wider: 1px;">Your Entry Passcode</p>
-              <span style="font-size: 26px; color: #00f2fe; font-weight: bold; letter-spacing: 4px; background: #0d1117; padding: 6px 20px; border-radius: 6px; border: 1px solid #30363d;">${passcode}</span>
-              <p style="margin: 15px 0 0 0; font-size: 12px; color: #8b949e;">Verification ID: <code style="color: #ff7b72; font-family: monospace;">${qrCode}</code></p>
-            </div>
-
-            <p style="font-size: 14px; line-height: 1.6; color: #c9d1d9;">If you face any issues, feel free to contact any K{devs} club member at the venue.</p>
-            <p style="font-size: 14px; line-height: 1.6; color: #c9d1d9; margin-top: 25px;">Best regards,<br /><strong style="color: #00f2fe;">K{devs} Team</strong></p>
           </div>
 
           <div style="border-top: 1px solid #21262d; margin-top: 30px; padding-top: 15px; text-align: center;">

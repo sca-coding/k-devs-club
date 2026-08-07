@@ -269,7 +269,7 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
   const [testEmail, setTestEmail] = useState('');
   const [sendingEmail, setSendingEmail] = useState<'test' | 'all' | null>(null);
   const [customMessage, setCustomMessage] = useState(
-    `We are excited to welcome you to our upcoming workshop: ${workshop.title}! Please follow the joining instructions below to join the session.`
+    `Dear {{name}},\n\nWe are excited to welcome you to our upcoming workshop: {{workshopTitle}}!\n\n🗓️ Event Details:\n• Date & Time: {{date}}\n• Venue: {{venue}}\n\n🚀 Event Access Steps:\n1. Click the "View Ticket & Join Event" button below to open your dashboard.\n2. On your dashboard, a direct "Join Workshop" link will become active. Make sure to attend using your registered KIIT Mail ID.\n3. Once the workshop concludes, a live Quiz will start on the same dashboard.\n4. Complete the Quiz, and upon passing, your verified instant certificate will be generated and available for download immediately!\n\nYour Entry Passcode: {{passcode}}\nVerification ID: {{verificationId}}`
   );
 
   async function handleSendTestEmail() {
@@ -478,13 +478,15 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
                 Send details on how to join the workshop, entry passcodes, and instant certificate unlock steps to participants.
               </p>
               <div className="mb-4">
-                <label className="block text-[10px] text-muted-custom uppercase mb-1">Email Message Body</label>
+                <label className="block text-[10px] text-muted-custom uppercase mb-1">
+                  Email Message Template (Placeholders: <code className="text-[#00f2fe] lowercase">{"{{name}}, {{workshopTitle}}, {{date}}, {{venue}}, {{passcode}}, {{verificationId}}"}</code>)
+                </label>
                 <textarea
                   value={customMessage}
                   onChange={(e) => setCustomMessage(e.target.value)}
-                  placeholder="Type custom instructions here (e.g. joining links, requirements)"
-                  rows={3}
-                  className="w-full px-3 py-2 text-xs rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe] resize-y"
+                  placeholder="Type custom instructions here..."
+                  rows={8}
+                  className="w-full px-3 py-2 text-xs rounded-lg bg-white/5 border border-white/10 text-white font-mono focus:outline-none focus:border-[#00f2fe] resize-y"
                 />
               </div>
 
