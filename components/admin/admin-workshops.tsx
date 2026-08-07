@@ -268,6 +268,9 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
   const [loading, setLoading] = useState(true);
   const [testEmail, setTestEmail] = useState('');
   const [sendingEmail, setSendingEmail] = useState<'test' | 'all' | null>(null);
+  const [customMessage, setCustomMessage] = useState(
+    `We are excited to welcome you to our upcoming workshop: ${workshop.title}! Please follow the joining instructions below to join the session.`
+  );
 
   async function handleSendTestEmail() {
     if (!testEmail) {
@@ -289,6 +292,7 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
           workshopId: workshop.id,
           mode: 'dry-run',
           testEmail: testEmail,
+          customMessage: customMessage,
         }),
       });
 
@@ -321,6 +325,7 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
         body: JSON.stringify({
           workshopId: workshop.id,
           mode: 'send',
+          customMessage: customMessage,
         }),
       });
 
@@ -472,6 +477,17 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
               <p className="text-xs text-muted-custom mb-3">
                 Send details on how to join the workshop, entry passcodes, and instant certificate unlock steps to participants.
               </p>
+              <div className="mb-4">
+                <label className="block text-[10px] text-muted-custom uppercase mb-1">Email Message Body</label>
+                <textarea
+                  value={customMessage}
+                  onChange={(e) => setCustomMessage(e.target.value)}
+                  placeholder="Type custom instructions here (e.g. joining links, requirements)"
+                  rows={3}
+                  className="w-full px-3 py-2 text-xs rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe] resize-y"
+                />
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-3 items-end">
                 <div className="flex-1 w-full">
                   <label className="block text-[10px] text-muted-custom uppercase mb-1">Test Email Recipient</label>

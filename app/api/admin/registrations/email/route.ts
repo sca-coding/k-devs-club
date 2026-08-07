@@ -19,7 +19,7 @@ async function verifyAdmin(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     await verifyAdmin(req);
-    const { workshopId, mode, testEmail } = await req.json();
+    const { workshopId, mode, testEmail, customMessage } = await req.json();
 
     if (!workshopId) {
       return NextResponse.json({ error: 'workshopId is required' }, { status: 400 });
@@ -73,6 +73,10 @@ export async function POST(req: NextRequest) {
     const getHtmlContent = (userName: string, passcode: string, qrCode: string) => {
       const origin = req.nextUrl.origin;
       const checkInUrl = `${origin}/checkin/${qrCode}`;
+      const messageBody = customMessage 
+        ? customMessage.replace(/\n/g, '<br />')
+        : `We are excited to welcome you to our upcoming workshop: <strong>${workshop.title}</strong>!`;
+
       return `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 25px; border: 1px solid #21262d; border-radius: 12px; background-color: #0d1117; color: #ffffff;">
           <div style="text-align: center; margin-bottom: 20px;">
@@ -82,12 +86,12 @@ export async function POST(req: NextRequest) {
           
           <div style="border-top: 1px solid #21262d; padding-top: 20px;">
             <p style="font-size: 15px; line-height: 1.6; color: #c9d1d9;">Dear <strong>${userName}</strong>,</p>
-            <p style="font-size: 15px; line-height: 1.6; color: #c9d1d9;">We are excited to welcome you to our upcoming workshop: <strong>${workshop.title}</strong>!</p>
+            <p style="font-size: 15px; line-height: 1.6; color: #c9d1d9;">${messageBody}</p>
             
             <div style="background: rgba(0, 242, 254, 0.1); border-left: 4px solid #00f2fe; padding: 15px; margin: 20px 0; border-radius: 4px;">
               <h4 style="margin: 0 0 10px 0; color: #00f2fe; font-size: 15px;">🗓️ Event Details:</h4>
               <p style="margin: 0 0 5px 0; font-size: 14px; color: #c9d1d9;"><strong>Date &amp; Time:</strong> ${parsedDate}</p>
-              <p style="margin: 0; font-size: 14px; color: #c9d1d9;"><strong>Venue:</strong> ${workshop.venue || 'KIIT Campus'}</p>
+              <p style="margin: 0; font-size: 14px; color: #c9d1d9;"><strong>Venue:</strong> ${workshop.venue || 'Online Mode'}</p>
             </div>
 
             <h4 style="color: #58a6ff; font-size: 16px; margin: 25px 0 10px 0; border-bottom: 1px solid #21262d; padding-bottom: 5px;">🚀 Event Access Steps:</h4>
