@@ -171,6 +171,28 @@ export default function CheckInPage() {
     };
   }, [quizStep, quizTimeLeft]);
 
+  // Prevent Copy / Paste & Selection during taking quiz step
+  useEffect(() => {
+    if (quizStep !== 'taking') return;
+
+    const handleCopy = (e: ClipboardEvent) => {
+      e.preventDefault();
+      toast.error("it's not able to copy ques please do it by ur self");
+    };
+
+    const handleContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+
+    document.addEventListener('copy', handleCopy);
+    document.addEventListener('contextmenu', handleContextMenu);
+
+    return () => {
+      document.removeEventListener('copy', handleCopy);
+      document.removeEventListener('contextmenu', handleContextMenu);
+    };
+  }, [quizStep]);
+
   async function handleCheckIn() {
     setCheckingIn(true);
     try {
@@ -628,7 +650,7 @@ export default function CheckInPage() {
 
                 {/* TAKING QUIZ STEP */}
                 {quizStep === 'taking' && quizQuestions.length > 0 && (
-                  <div className="space-y-6">
+                  <div className="space-y-6 select-none">
                     {/* Header: Progress & Timer */}
                     <div className="flex items-center justify-between pb-3 border-b border-white/5">
                       <span className="text-xs font-semibold text-muted-custom">

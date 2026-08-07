@@ -69,6 +69,14 @@ export async function POST(req: NextRequest) {
         });
       });
 
+      if (attemptData.questionOrder && Array.isArray(attemptData.questionOrder)) {
+        questions.sort((a, b) => {
+          const idxA = attemptData.questionOrder.indexOf(a.id);
+          const idxB = attemptData.questionOrder.indexOf(b.id);
+          return idxA - idxB;
+        });
+      }
+
       return NextResponse.json({
         attemptId,
         startedAt: attemptData.startedAt,
@@ -78,23 +86,6 @@ export async function POST(req: NextRequest) {
         answers: attemptData.answers || {},
       });
     }
-
-    // Create new attempt
-    const attemptData = {
-      id: attemptId,
-      quizId,
-      qrCode,
-      userName,
-      startedAt: now.toISOString(),
-      completed: false,
-      score: 0,
-      totalQuestions: 0,
-      percentage: 0,
-      answers: {},
-      createdAt: now.toISOString(),
-    };
-
-    await adminDb.collection('quiz_attempts').doc(attemptId).set(attemptData);
 
     const questionsSnapshot = await adminDb
       .collection('quizzes')
@@ -116,6 +107,27 @@ export async function POST(req: NextRequest) {
         orderNo: qData.orderNo,
       });
     });
+
+    // Randomize order of questions for this attempt
+    questions.sort(() => Math.random() - 0.5);
+
+    // Create new attempt
+    const attemptData = {
+      id: attemptId,
+      quizId,
+      qrCode,
+      userName,
+      startedAt: now.toISOString(),
+      completed: false,
+      score: 0,
+      totalQuestions: 0,
+      percentage: 0,
+      answers: {},
+      questionOrder: questions.map((q) => q.id),
+      createdAt: now.toISOString(),
+    };
+
+    await adminDb.collection('quiz_attempts').doc(attemptId).set(attemptData);
 
     const targetEndTime = now.getTime() + quiz.duration * 60 * 1000;
 
