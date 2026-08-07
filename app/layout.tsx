@@ -6,8 +6,11 @@ import { Toaster } from 'sonner';
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'] });
 
 export const metadata: Metadata = {
-  title: 'K{devs} — KIIT Registration',
+  title: 'K{devs} — KIIT Coding Club',
   description: 'From cursor to creator. KIIT Koding club community — workshops, hackathons, and real-world projects.',
+  icons: {
+    icon: '/Kdevs.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
