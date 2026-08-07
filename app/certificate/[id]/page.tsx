@@ -141,110 +141,33 @@ export default function PublicCertificatePage() {
       {/* Google fonts for certificate decoration */}
       <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
 
-      <div className="max-w-4xl w-full flex flex-col items-center gap-6">
-        <div className="flex flex-col md:flex-row justify-between w-full items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-green-500/10 rounded-full flex items-center justify-center border border-green-500/30">
-              <CheckCircle2 className="w-6 h-6 text-green-400" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-white flex items-center gap-2">
-                Verified Certificate
-              </h1>
-              <p className="text-xs text-muted-custom">
-                Issued by K{'{devs}'} Coding Club • {new Date(cert.submittedAt).toLocaleDateString()}
-              </p>
-            </div>
+      <div className="max-w-md w-full">
+        <div className="glass-card p-8 text-center border border-white/10 flex flex-col items-center shadow-2xl">
+          <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mb-4 border border-green-500/20">
+            <CheckCircle2 className="w-8 h-8 text-green-400" />
           </div>
-          <div className="flex gap-3">
+          <h1 className="text-xl font-bold mb-1">Certificate Verified</h1>
+          <p className="text-xs text-muted-custom mb-3">
+            Issued by K{'{devs}'} Coding Club
+          </p>
+          <div className="w-full bg-white/5 border border-white/5 p-4 rounded-xl mb-6 text-sm text-left space-y-2">
+            <div><span className="text-muted-custom">Name:</span> <strong className="text-white block font-semibold">{cert.userName}</strong></div>
+            <div><span className="text-muted-custom">Event:</span> <strong className="text-white block font-semibold">{cert.workshopTitle}</strong></div>
+            <div><span className="text-muted-custom">Verification ID:</span> <code className="text-[#00f2fe] block font-mono text-xs select-all mt-0.5">{cert.id}</code></div>
+          </div>
+          <div className="flex flex-col gap-3 w-full">
+            <button
+              onClick={downloadCertificate}
+              className="py-3 px-4 bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold rounded-xl flex items-center justify-center gap-2 text-sm hover:scale-102 transition-transform w-full"
+            >
+              <Download className="w-4 h-4" /> Download Certificate
+            </button>
             <button
               onClick={shareOnLinkedIn}
-              className="py-2.5 px-4 bg-[#0a66c2] hover:bg-[#0a66c2]/90 text-white font-bold rounded-xl flex items-center gap-2 text-sm transition-all"
+              className="py-3 px-4 bg-[#0a66c2] hover:bg-[#0a66c2]/90 text-white font-bold rounded-xl flex items-center justify-center gap-2 text-sm transition-all w-full"
             >
               <Linkedin className="w-4 h-4" /> Share on LinkedIn
             </button>
-            <button
-              onClick={downloadCertificate}
-              className="py-2.5 px-4 bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold rounded-xl flex items-center gap-2 text-sm hover:scale-102 transition-transform"
-            >
-              <Download className="w-4 h-4" /> Save certificate
-            </button>
-          </div>
-        </div>
-
-        {/* Certificate Landscape Preview Container */}
-        <div className="w-full bg-slate-900/40 border border-slate-800 rounded-2xl flex justify-center p-2">
-          <div
-            id="certificate-preview-container"
-            className="relative shadow-2xl overflow-hidden w-full"
-            style={{
-              maxWidth: '1000px',
-              aspectRatio: '1024/724',
-              backgroundImage: "url('/certificate_bg.png?v=2')",
-              backgroundSize: '100% 100%',
-              backgroundPosition: 'center',
-              backgroundRepeat: 'no-repeat',
-            }}
-          >
-            {/* Dynamic Participant Name */}
-            <div
-              className="absolute left-0 right-0 text-center"
-              style={{
-                top: '47.5%',
-                transform: 'translateY(-50%)',
-                padding: '0 80px',
-              }}
-            >
-              <span 
-                className="font-normal text-white" 
-                style={{ 
-                  fontFamily: "'Great Vibes', cursive", 
-                  fontSize: '56px',
-                  letterSpacing: '1px',
-                  textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
-                }}
-              >
-                {cert.userName}
-              </span>
-            </div>
-
-            {/* Dynamic Workshop Title */}
-            <div
-              className="absolute text-center"
-              style={{
-                top: '58.5%',
-                left: '37%',
-                width: '26%',
-                transform: 'translateY(-50%)',
-              }}
-            >
-              <span
-                className="font-semibold text-white block"
-                style={{
-                  fontFamily: "'Cinzel', serif",
-                  fontSize: getFontSize(cert.workshopTitle),
-                  letterSpacing: '0.3px',
-                  textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
-                }}
-                title={cert.workshopTitle}
-              >
-                {cert.workshopTitle}
-              </span>
-            </div>
-
-            {/* Dynamic Verification ID */}
-            <div
-              className="absolute text-center w-full"
-              style={{
-                bottom: '8.5%',
-                left: '50%',
-                transform: 'translateX(-50%)',
-              }}
-            >
-              <span className="text-[12px] text-white/80 font-mono tracking-wider select-all">
-                Verification ID: {cert.id}
-              </span>
-            </div>
           </div>
         </div>
       </div>

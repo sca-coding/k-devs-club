@@ -780,20 +780,12 @@ export default function CheckInPage() {
                         <div className="rounded-xl p-3 bg-green-500/10 border border-green-500/20 text-xs text-green-400 font-semibold flex items-center justify-center gap-2">
                           <CheckCircle2 className="w-4 h-4" /> You passed! Certificate unlocked.
                         </div>
-                        <div className="flex gap-2">
-                          <button
-                            onClick={() => setShowCert(true)}
-                            className="flex-1 py-3 px-4 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors text-xs font-bold flex items-center justify-center gap-1.5"
-                          >
-                            <Eye className="w-4 h-4" /> View Certificate
-                          </button>
-                          <button
-                            onClick={downloadCertificate}
-                            className="flex-1 py-3 px-4 rounded-xl bg-[#00f2fe] hover:bg-[#00f2fe]/90 text-black transition-colors text-xs font-bold flex items-center justify-center gap-1.5"
-                          >
-                            <Download className="w-4 h-4" /> Download PDF
-                          </button>
-                        </div>
+                        <button
+                          onClick={downloadCertificate}
+                          className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold transition-transform hover:scale-102 text-xs flex items-center justify-center gap-1.5"
+                        >
+                          <Download className="w-4 h-4" /> Download Certificate
+                        </button>
                       </div>
                     )}
 
@@ -810,8 +802,7 @@ export default function CheckInPage() {
         )}
       </div>
 
-      {/* Certificate Modal Preview */}
-      {showCert && attempt && (
+      {false && attempt && data && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setShowCert(false)}>
            {/* Google fonts for certificate decoration */}
            <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
@@ -853,7 +844,7 @@ export default function CheckInPage() {
                      textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
                    }}
                  >
-                   {data.name}
+                   {data?.name}
                  </span>
                </div>
 
@@ -872,13 +863,13 @@ export default function CheckInPage() {
                    className="font-semibold text-white block" 
                    style={{ 
                      fontFamily: "'Cinzel', serif", 
-                     fontSize: getFontSize(data.workshopTitle),
+                     fontSize: getFontSize(data?.workshopTitle || ''),
                      letterSpacing: '0.3px',
                      textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
                    }}
-                   title={data.workshopTitle}
+                   title={data?.workshopTitle}
                  >
-                   {data.workshopTitle}
+                   {data?.workshopTitle}
                  </span>
                </div>
 
@@ -894,7 +885,7 @@ export default function CheckInPage() {
                 }}
               >
                 <span className="text-[clamp(6px,1.5vw,12px)] text-white/80 font-mono tracking-wider select-all">
-                  Verification ID: {attempt.id}
+                  Verification ID: {attempt?.id}
                 </span>
               </div>
             </div>
