@@ -345,13 +345,19 @@ function QuizForm({ quiz, workshops, onClose, onSaved }: { quiz: Quiz | null; wo
       const method = quiz ? 'PUT' : 'POST';
       const url = quiz ? `/api/admin/quizzes?id=${quiz.id}` : '/api/admin/quizzes';
 
+      const payload = {
+        ...form,
+        startDate: new Date(form.startDate).toISOString(),
+        endDate: new Date(form.endDate).toISOString(),
+      };
+
       const res = await fetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) throw new Error('Save failed');
