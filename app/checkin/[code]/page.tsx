@@ -813,8 +813,8 @@ export default function CheckInPage() {
       {/* Certificate Modal Preview */}
       {showCert && attempt && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" onClick={() => setShowCert(false)}>
-          {/* Google fonts for certificate decoration */}
-          <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+           {/* Google fonts for certificate decoration */}
+           <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
           
           <div className="max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
             <div className="flex justify-end mb-2">
@@ -833,82 +833,69 @@ export default function CheckInPage() {
               }}
             >
               {/* Dynamic Participant Name */}
-              {/* Dynamic Participant Name */}
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 0,
-                  right: 0,
-                  textAlign: 'center',
-                  top: '48.5%',
-                  transform: 'translateY(-50%)',
-                  padding: '0 8%',
-                }}
-              >
-                <span 
-                  className="font-bold text-[#e5c158]" 
-                  style={{ 
-                    fontFamily: "'Playfair Display', serif", 
-                    fontSize: 'clamp(14px, 4.2vw, 44px)',
-                    letterSpacing: '1.5px',
-                    textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
-                  }}
-                >
-                  {data.name}
-                </span>
-              </div>
+               <div
+                 style={{
+                   position: 'absolute',
+                   left: 0,
+                   right: 0,
+                   textAlign: 'center',
+                   top: '47.5%',
+                   transform: 'translateY(-50%)',
+                   padding: '0 8%',
+                 }}
+               >
+                 <span 
+                   className="font-normal text-white" 
+                   style={{ 
+                     fontFamily: "'Great Vibes', cursive", 
+                     fontSize: 'clamp(14px, 5.5vw, 56px)',
+                     letterSpacing: '1px',
+                     textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
+                   }}
+                 >
+                   {data.name}
+                 </span>
+               </div>
 
               {/* Dynamic Workshop Title */}
+               <div
+                 style={{
+                   position: 'absolute',
+                   textAlign: 'center',
+                   top: '58.5%',
+                   left: '37%',
+                   width: '26%',
+                   transform: 'translateY(-50%)',
+                 }}
+               >
+                 <span 
+                   className="font-semibold text-white block" 
+                   style={{ 
+                     fontFamily: "'Cinzel', serif", 
+                     fontSize: getFontSize(data.workshopTitle),
+                     letterSpacing: '0.3px',
+                     textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
+                   }}
+                   title={data.workshopTitle}
+                 >
+                   {data.workshopTitle}
+                 </span>
+               </div>
+
+              {/* Dynamic Verification ID */}
               <div
                 style={{
                   position: 'absolute',
                   textAlign: 'center',
-                  top: '60.4%',
-                  left: '37%',
-                  width: '26%',
-                  transform: 'translateY(-50%)',
-                }}
-              >
-                <span 
-                  className="font-semibold text-white block" 
-                  style={{ 
-                    fontFamily: "'Cinzel', serif", 
-                    fontSize: getFontSize(data.workshopTitle),
-                    letterSpacing: '0.3px',
-                    textShadow: '1px 1px 2px rgba(0,0,0,0.5)'
-                  }}
-                  title={data.workshopTitle}
-                >
-                  {data.workshopTitle}
-                </span>
-              </div>
-
-              {/* Dynamic Verification QR Code (Centered below Dean signature) */}
-              <div
-                className="absolute bg-white p-0.5 rounded shadow-sm border border-slate-200"
-                style={{
-                  bottom: '3.5%',
+                  bottom: '8.5%',
                   left: '50%',
                   transform: 'translateX(-50%)',
-                  width: '6.5%',
-                  height: '9.2%',
-                  minWidth: '42px',
-                  minHeight: '42px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  width: '100%',
                 }}
               >
-                {shareUrl && (
-                  <QRCodeSVG
-                    value={shareUrl}
-                    size={40}
-                    style={{ width: '100%', height: '100%' }}
-                    level="H"
-                    bgColor="#ffffff"
-                    fgColor="#000000"
-                  />
-                )}
+                <span className="text-[clamp(6px,1.5vw,12px)] text-white/80 font-mono tracking-wider select-all">
+                  Verification ID: {attempt.id}
+                </span>
               </div>
             </div>
 
@@ -952,15 +939,15 @@ export default function CheckInPage() {
               left: 0,
               right: 0,
               textAlign: 'center',
-              top: '48.5%',
+              top: '47.5%',
               transform: 'translateY(-50%)',
               padding: '0 80px',
             }}>
               <span style={{ 
-                fontFamily: "'Playfair Display', serif", 
-                fontSize: '44px',
-                fontWeight: 'bold',
-                color: '#e5c158',
+                fontFamily: "'Great Vibes', cursive", 
+                fontSize: '56px',
+                fontWeight: 'normal',
+                color: '#ffffff',
                 textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
               }}>
                 {data.name}
@@ -987,33 +974,19 @@ export default function CheckInPage() {
               </span>
             </div>
 
-            {/* Dynamic Verification QR Code (Centered below Dean signature) */}
-            <div style={{
-              position: 'absolute',
-              bottom: '3.5%',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '65px',
-              height: '65px',
-              backgroundColor: '#ffffff',
-              padding: '4px',
-              borderRadius: '8px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-              border: '1px solid #e2e8f0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              {shareUrl && (
-                <QRCodeSVG
-                  value={shareUrl}
-                  size={57}
-                  level="H"
-                  bgColor="#ffffff"
-                  fgColor="#000000"
-                />
-              )}
-            </div>
+             {/* Dynamic Verification ID */}
+             <div style={{
+               position: 'absolute',
+               textAlign: 'center',
+               bottom: '8.5%',
+               left: '50%',
+               transform: 'translateX(-50%)',
+               width: '100%',
+             }}>
+               <span style={{ fontSize: '12px', color: '#ffffff', opacity: 0.8, fontFamily: 'monospace', letterSpacing: '1px' }}>
+                 Verification ID: {attempt.id}
+               </span>
+             </div>
           </div>
         </div>
       )}

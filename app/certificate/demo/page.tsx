@@ -91,7 +91,7 @@ export default function DemoCertificatePage() {
 
   return (
     <div className="min-h-screen bg-main flex flex-col items-center justify-center p-4 py-12 md:p-8">
-      <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet" />
 
       <div className="max-w-4xl w-full flex flex-col items-center gap-6">
         <div className="flex flex-col md:flex-row justify-between w-full items-center gap-4">
@@ -142,17 +142,17 @@ export default function DemoCertificatePage() {
             <div
               className="absolute left-0 right-0 text-center"
               style={{
-                top: '48.5%',
+                top: '47.5%',
                 transform: 'translateY(-50%)',
                 padding: '0 80px',
               }}
             >
               <span
-                className="font-bold text-[#e5c158]"
+                className="font-normal text-white"
                 style={{
-                  fontFamily: "'Playfair Display', serif",
-                  fontSize: '44px',
-                  letterSpacing: '1.5px',
+                  fontFamily: "'Great Vibes', cursive",
+                  fontSize: '56px',
+                  letterSpacing: '1px',
                   textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
                 }}
               >
@@ -184,32 +184,18 @@ export default function DemoCertificatePage() {
               </span>
             </div>
 
-            {/* Dynamic Verification QR Code (Centered below Dean signature) */}
+            {/* Dynamic Verification ID */}
             <div
-              className="absolute bg-white p-0.5 rounded shadow-sm border border-slate-200"
+              className="absolute text-center w-full"
               style={{
-                bottom: '3.5%',
+                bottom: '8.5%',
                 left: '50%',
                 transform: 'translateX(-50%)',
-                width: '6.5%',
-                height: '9.2%',
-                minWidth: '42px',
-                minHeight: '42px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
-              {shareUrl && (
-                <QRCodeSVG
-                  value={shareUrl}
-                  size={40}
-                  style={{ width: '100%', height: '100%' }}
-                  level="H"
-                  bgColor="#ffffff"
-                  fgColor="#000000"
-                />
-              )}
+              <span className="text-[12px] text-white/80 font-mono tracking-wider select-all">
+                Verification ID: {cert.id}
+              </span>
             </div>
           </div>
         </div>
@@ -239,17 +225,16 @@ export default function DemoCertificatePage() {
               left: 0,
               right: 0,
               textAlign: 'center',
-              top: '48.5%',
+              top: '47.5%',
               transform: 'translateY(-50%)',
               padding: '0 80px',
             }}
           >
             <span
               style={{
-                fontFamily: "'Playfair Display', serif",
-                fontSize: '44px',
-                fontWeight: 'bold',
-                color: '#e5c158',
+                fontFamily: "'Great Vibes', cursive",
+                fontSize: '56px',
+                color: '#ffffff',
                 textShadow: '1px 1px 2px rgba(0,0,0,0.6)'
               }}
             >
@@ -281,34 +266,20 @@ export default function DemoCertificatePage() {
             </span>
           </div>
 
-          {/* Dynamic Verification QR Code (Centered below Dean signature) */}
+          {/* Dynamic Verification ID */}
           <div
             style={{
               position: 'absolute',
-              bottom: '3.5%',
+              textAlign: 'center',
+              bottom: '8.5%',
               left: '50%',
               transform: 'translateX(-50%)',
-              width: '65px',
-              height: '65px',
-              backgroundColor: '#ffffff',
-              padding: '4px',
-              borderRadius: '8px',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
-              border: '1px solid #e2e8f0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              width: '100%',
             }}
           >
-            {shareUrl && (
-              <QRCodeSVG
-                value={shareUrl}
-                size={57}
-                level="H"
-                bgColor="#ffffff"
-                fgColor="#000000"
-              />
-            )}
+            <span style={{ fontSize: '12px', color: '#ffffff', opacity: 0.8, fontFamily: 'monospace', letterSpacing: '1px' }}>
+              Verification ID: {cert.id}
+            </span>
           </div>
         </div>
       </div>
