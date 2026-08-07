@@ -266,6 +266,77 @@ function WorkshopForm({ workshop, onClose, onSaved }: { workshop: Workshop | nul
 function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose: () => void }) {
   const [regs, setRegs] = useState<Registration[]>([]);
   const [loading, setLoading] = useState(true);
+  const [testEmail, setTestEmail] = useState('');
+  const [sendingEmail, setSendingEmail] = useState<'test' | 'all' | null>(null);
+
+  async function handleSendTestEmail() {
+    if (!testEmail) {
+      toast.error('Please enter a test email address');
+      return;
+    }
+    setSendingEmail('test');
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const res = await fetch('/api/admin/registrations/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          workshopId: workshop.id,
+          mode: 'dry-run',
+          testEmail: testEmail,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Failed to send test email');
+      }
+
+      toast.success(`Test email sent successfully to ${testEmail}! 🎓`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to send email');
+    } finally {
+      setSendingEmail(null);
+    }
+  }
+
+  async function handleSendAllEmails() {
+    if (!window.confirm(`Are you sure you want to send joining instructions to all ${regs.length} registered members?`)) return;
+    setSendingEmail('all');
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Not authenticated');
+
+      const res = await fetch('/api/admin/registrations/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          workshopId: workshop.id,
+          mode: 'send',
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json();
+        throw new Error(errData.error || 'Failed to send emails');
+      }
+
+      const data = await res.json();
+      toast.success(`Instructions sent successfully to all ${data.count} members! 🚀`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to send emails');
+    } finally {
+      setSendingEmail(null);
+    }
+  }
 
   useEffect(() => {
     (async () => {
@@ -392,7 +463,48 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
         ) : regs.length === 0 ? (
           <p className="text-muted-custom text-center py-12">No registrations yet.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="space-y-6">
+            {/* Email Blast Utility Section */}
+            <div className="bg-white/5 border border-white/10 rounded-xl p-4">
+              <h4 className="text-xs font-semibold text-[#00f2fe] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                📧 Send Event Joining Instructions Email
+              </h4>
+              <p className="text-xs text-muted-custom mb-3">
+                Send details on how to join the workshop, entry passcodes, and instant certificate unlock steps to participants.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3 items-end">
+                <div className="flex-1 w-full">
+                  <label className="block text-[10px] text-muted-custom uppercase mb-1">Test Email Recipient</label>
+                  <input
+                    type="email"
+                    value={testEmail}
+                    onChange={(e) => setTestEmail(e.target.value)}
+                    placeholder="Enter email to test (e.g. your-email@kiit.ac.in)"
+                    className="w-full px-3 py-2 text-xs rounded-lg bg-white/5 border border-white/10 text-white focus:outline-none focus:border-[#00f2fe]"
+                  />
+                </div>
+                <div className="flex gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    disabled={!!sendingEmail}
+                    onClick={handleSendTestEmail}
+                    className="flex-1 sm:flex-none px-4 py-2 text-xs rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-white transition-all disabled:opacity-50 font-medium whitespace-nowrap"
+                  >
+                    {sendingEmail === 'test' ? 'Sending...' : 'Test Send'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!!sendingEmail}
+                    onClick={handleSendAllEmails}
+                    className="flex-1 sm:flex-none px-4 py-2 text-xs rounded-lg bg-[#00f2fe] hover:bg-[#00f2fe]/90 text-black font-bold transition-all disabled:opacity-50 whitespace-nowrap"
+                  >
+                    {sendingEmail === 'all' ? 'Sending...' : `Send to All (${regs.length})`}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="text-muted-custom text-left border-b border-white/5">
@@ -431,7 +543,8 @@ function RegistrationsModal({ workshop, onClose }: { workshop: Workshop; onClose
               </tbody>
             </table>
           </div>
-        )}
+        </div>
+      )}
       </div>
     </div>
   );
