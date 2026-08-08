@@ -544,7 +544,7 @@ export default function CheckInPage() {
                   data.meetLink ? (
                     <button
                       onClick={() => data.meetLink && window.open(data.meetLink, '_blank')}
-                      className="w-full btn btn-primary py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 text-black font-bold text-base shadow-lg hover:scale-102 transition-transform"
+                      className="w-full bg-white text-black py-3.5 px-6 rounded-xl flex items-center justify-center gap-2 font-bold text-base shadow-lg hover:scale-102 hover:bg-white/90 transition-all"
                     >
                       <ExternalLink className="w-4 h-4" /> Join Meeting Now
                     </button>
