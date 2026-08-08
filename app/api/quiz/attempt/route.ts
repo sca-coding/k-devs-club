@@ -108,8 +108,13 @@ export async function POST(req: NextRequest) {
       });
     });
 
-    // Randomize order of questions for this attempt
-    questions.sort(() => Math.random() - 0.5);
+    // Fisher-Yates Shuffle Algorithm to ensure perfect randomness and no duplicate/missing questions
+    for (let i = questions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const temp = questions[i];
+      questions[i] = questions[j];
+      questions[j] = temp;
+    }
 
     // Create new attempt
     const attemptData = {
