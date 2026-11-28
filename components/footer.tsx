@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Home, Calendar, Sparkles, UserCheck, Phone } from 'lucide-react';
+import { Home, Calendar, Sparkles, UserCheck, Phone, UserPlus } from 'lucide-react';
 
 export function Footer() {
   const router = useRouter();
@@ -65,30 +65,39 @@ export function Footer() {
         {year} K{'{devs}'} KIIT Koding club. All rights reserved.
       </div>
 
-      {/* Mobile Bottom Navigation Bar (app-like layout) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0b0f19]/90 backdrop-blur-lg border-t border-white/10 px-4 py-2 flex justify-around items-center z-50 shadow-2xl">
-        <a href="#home" className="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1">
+      {/* Mobile Bottom Navigation Bar with Curved Protruding Center Ask AI Floating Button */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[#0b0f19]/95 backdrop-blur-lg border-t border-white/10 px-3 py-1 flex justify-around items-end z-50 shadow-[0_-5px_25px_rgba(0,0,0,0.7)] h-16">
+        <a href="#home" className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1 flex-1">
           <Home className="w-5 h-5" />
           <span className="text-[9px] font-medium font-sans">Home</span>
         </a>
-        <a href="#workshops" className="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1">
+        <a href="#workshops" className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1 flex-1">
           <Calendar className="w-5 h-5" />
           <span className="text-[9px] font-medium font-sans">Workshop</span>
         </a>
-        <button 
-          onClick={() => window.dispatchEvent(new CustomEvent('toggle-ai-chat'))}
-          className="flex flex-col items-center gap-0.5 text-[#00f2fe] hover:scale-105 active:scale-95 transition-all py-1"
-        >
-          <div className="p-1 rounded-full bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black shadow-lg">
-            <Sparkles className="w-4 h-4" />
-          </div>
-          <span className="text-[9px] font-bold font-sans">Ask AI</span>
-        </button>
-        <a href="/status" className="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1">
+
+        {/* Center Curved Elevated Ask AI Button (Balanced slight elevation above the footer bar) */}
+        <div className="relative -top-2 flex flex-col items-center justify-center flex-1">
+          {/* Subtle curved glow aura */}
+          <div className="absolute -inset-0.5 rounded-full bg-gradient-to-r from-[#00f2fe] via-[#4facfe] to-[#a855f7] opacity-60 blur-sm pointer-events-none animate-pulse" />
+          
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('toggle-ai-chat'))}
+            className="relative w-12 h-12 rounded-full bg-gradient-to-tr from-[#00f2fe] via-[#38bdf8] to-[#a855f7] text-black shadow-[0_0_20px_rgba(0,242,254,0.6)] border-2 border-[#0b0f19] flex flex-col items-center justify-center hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
+            aria-label="Ask AI"
+          >
+            <Sparkles className="w-5 h-5 text-black drop-shadow-sm animate-spin-slow" />
+          </button>
+          <span className="text-[9px] font-bold font-sans text-[#00f2fe] mt-0.5 tracking-wider drop-shadow-sm">
+            Ask AI
+          </span>
+        </div>
+
+        <a href="/status" className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1 flex-1">
           <UserCheck className="w-5 h-5" />
           <span className="text-[9px] font-medium font-sans">My Status</span>
         </a>
-        <a href="#contact" className="flex flex-col items-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1">
+        <a href="#contact" className="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-[#00f2fe] transition-colors py-1 flex-1">
           <Phone className="w-5 h-5" />
           <span className="text-[9px] font-medium font-sans">Contact</span>
         </a>

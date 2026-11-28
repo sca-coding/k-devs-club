@@ -139,6 +139,7 @@ export function Navbar() {
               <li><a href="#about">About</a></li>
               <li><a href="#impact">Impact</a></li>
               <li><a href="#workshops">Workshops</a></li>
+              <li><a href="#registration">Registration</a></li>
               <li><a href="/status">My Status</a></li>
               <li><a href="#contact">Contact</a></li>
             </ul>
@@ -150,19 +151,23 @@ export function Navbar() {
                 <li><a href="#about" className="block py-1 hover:text-[#00f2fe] transition-colors" onClick={() => setMobileMenuOpen(false)}>About</a></li>
                 <li><a href="#impact" className="block py-1 hover:text-[#00f2fe] transition-colors" onClick={() => setMobileMenuOpen(false)}>Impact</a></li>
                 <li><a href="#workshops" className="block py-1 hover:text-[#00f2fe] transition-colors" onClick={() => setMobileMenuOpen(false)}>Workshops</a></li>
+                <li><a href="#registration" className="block py-1 hover:text-[#00f2fe] transition-colors" onClick={() => setMobileMenuOpen(false)}>Registration</a></li>
                 <li><a href="/status" className="block py-1 hover:text-[#00f2fe] transition-colors" onClick={() => setMobileMenuOpen(false)}>My Status</a></li>
                 <li><a href="#contact" className="block py-1 hover:text-[#00f2fe] transition-colors" onClick={() => setMobileMenuOpen(false)}>Contact</a></li>
               </ul>
             )}
 
-            {/* Right side Ask AI Button */}
+            {/* Right side Register Button */}
             <div className="flex items-center">
-              <button
-                onClick={() => setAiOpen(!aiOpen)}
-                className="py-1.5 px-3 md:py-2 md:px-4 rounded-xl bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold text-xs flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#00f2fe]/20"
+              <a
+                href="#registration"
+                className="py-1.5 px-3 md:py-2 md:px-4 rounded-xl bg-gradient-to-r from-[#00f2fe] via-[#4facfe] to-[#a855f7] text-black font-extrabold text-xs flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#00f2fe]/30 border border-white/20"
               >
-                <Sparkles className="w-3.5 h-3.5" /> Ask AI
-              </button>
+                <div className="w-4 h-4 rounded-full bg-black/80 p-0.5 flex items-center justify-center shrink-0">
+                  <img src="/Kdevs.png" alt="K{devs}" className="w-full h-full object-contain" />
+                </div>
+                <span>Register</span>
+              </a>
             </div>
           </nav>
         </div>

@@ -5,6 +5,7 @@ import { X, Loader2, CheckCircle2, QrCode } from 'lucide-react';
 import type { Workshop } from '@/lib/types';
 import { DEPARTMENTS } from '@/lib/types';
 import { toast } from 'sonner';
+import { triggerCelebrationCrackers } from '@/lib/confetti';
 
 interface Props {
   workshop: Workshop;
@@ -48,6 +49,7 @@ export function RegistrationForm({ workshop, open, onOpenChange }: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Registration failed');
       setDone(true);
+      triggerCelebrationCrackers();
       toast.success('Registered! Check your KIIT email for the QR code.');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Registration failed');

@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Loader2, CheckCircle2, UserPlus, ExternalLink, Sparkles, Send } from 'lucide-react';
 import { toast } from 'sonner';
+import { triggerCelebrationCrackers } from '@/lib/confetti';
 
 interface Props {
   open: boolean;
@@ -113,6 +114,7 @@ export function RecruitmentModal({ open, onOpenChange }: Props) {
       }
 
       setDone(true);
+      triggerCelebrationCrackers();
       toast.success('Registration submitted! Confirmation email has been sent.');
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Registration failed');

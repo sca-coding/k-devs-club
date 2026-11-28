@@ -36,37 +36,34 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
   const badgeLabel = isMentor
     ? 'Mentor'
     : isPresident
-    ? 'President'
-    : isVicePresident
-    ? 'Vice President'
-    : (contributor.designation || 'Core Team');
+      ? 'President'
+      : isVicePresident
+        ? 'Vice President'
+        : (contributor.designation || 'Core Team');
 
   return (
     <div
-      className={`glass-card pt-6 pb-4 px-3 sm:pt-7 sm:pb-5 sm:px-4 text-center group flex flex-col items-center justify-between transition-all duration-300 relative rounded-3xl w-[265px] sm:w-[285px] shrink-0 box-border ${
-        isMentor
+      className={`glass-card pt-6 pb-4 px-3 sm:pt-7 sm:pb-5 sm:px-4 text-center group flex flex-col items-center justify-between transition-all duration-300 relative rounded-3xl w-[265px] sm:w-[285px] shrink-0 box-border ${isMentor
           ? 'border-2 border-[#ffbd2e]/80 bg-gradient-to-b from-[#ffbd2e]/20 via-[#0b0f19] to-[#0b0f19] shadow-[0_0_35px_rgba(255,189,46,0.22)]'
           : isLeadership
-          ? 'border-2 border-[#00f2fe]/85 bg-gradient-to-b from-[#00f2fe]/20 via-[#0b0f19] to-[#0b0f19] shadow-[0_0_35px_rgba(0,242,254,0.25)]'
-          : 'border-2 border-[#6366f1]/60 hover:border-[#818cf8] bg-gradient-to-b from-[#6366f1]/10 via-[#0d1424] to-[#0d1424] shadow-[0_4px_25px_rgba(99,102,241,0.2)]'
-      }`}
+            ? 'border-2 border-[#00f2fe]/85 bg-gradient-to-b from-[#00f2fe]/20 via-[#0b0f19] to-[#0b0f19] shadow-[0_0_35px_rgba(0,242,254,0.25)]'
+            : 'border-2 border-[#6366f1]/60 hover:border-[#818cf8] bg-gradient-to-b from-[#6366f1]/10 via-[#0d1424] to-[#0d1424] shadow-[0_4px_25px_rgba(99,102,241,0.2)]'
+        }`}
     >
       {/* Top Floating Badge on EVERY card with rotation on hover & click/touch */}
       <span
         onClick={() => setRotated(!rotated)}
         onTouchStart={() => setRotated(!rotated)}
-        className={`absolute -top-3.5 px-4 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest shadow-lg flex items-center gap-1.5 z-20 cursor-pointer select-none transition-transform duration-300 active:scale-95 whitespace-nowrap ${
-          isMentor
+        className={`absolute -top-3.5 px-4 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest shadow-lg flex items-center gap-1.5 z-20 cursor-pointer select-none transition-transform duration-300 active:scale-95 whitespace-nowrap ${isMentor
             ? 'bg-[#ffbd2e] text-black shadow-[0_0_15px_rgba(255,189,46,0.5)]'
             : isLeadership
-            ? 'bg-[#00f2fe] text-black shadow-[0_0_15px_rgba(0,242,254,0.5)]'
-            : 'bg-[#6366f1] text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]'
-        }`}
+              ? 'bg-[#00f2fe] text-black shadow-[0_0_15px_rgba(0,242,254,0.5)]'
+              : 'bg-[#6366f1] text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]'
+          }`}
       >
         <span
-          className={`inline-block transition-transform duration-700 ease-out group-hover:rotate-[360deg] ${
-            rotated ? 'rotate-[360deg]' : 'rotate-0'
-          }`}
+          className={`inline-block transition-transform duration-700 ease-out group-hover:rotate-[360deg] ${rotated ? 'rotate-[360deg]' : 'rotate-0'
+            }`}
         >
           {isMentor ? (
             <Award className="w-3.5 h-3.5" />
@@ -80,13 +77,12 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
       <div className="w-full flex flex-col items-center flex-grow justify-start">
         {/* Massive Profile Image dominating card top with tight bottom margin */}
         <div
-          className={`w-52 h-52 sm:w-56 sm:h-56 rounded-full overflow-hidden mx-auto mb-3 transition-all shrink-0 ${
-            isMentor
+          className={`w-52 h-52 sm:w-56 sm:h-56 rounded-full overflow-hidden mx-auto mb-3 transition-all shrink-0 ${isMentor
               ? 'ring-4 ring-[#ffbd2e] group-hover:ring-[#ffbd2e] shadow-[0_0_20px_rgba(255,189,46,0.35)]'
               : isLeadership
-              ? 'ring-4 ring-[#00f2fe] group-hover:ring-[#00f2fe] shadow-[0_0_20px_rgba(0,242,254,0.35)]'
-              : 'ring-4 ring-[#6366f1]/80 group-hover:ring-[#818cf8] shadow-[0_0_20px_rgba(99,102,241,0.3)]'
-          }`}
+                ? 'ring-4 ring-[#00f2fe] group-hover:ring-[#00f2fe] shadow-[0_0_20px_rgba(0,242,254,0.35)]'
+                : 'ring-4 ring-[#6366f1]/80 group-hover:ring-[#818cf8] shadow-[0_0_20px_rgba(99,102,241,0.3)]'
+            }`}
         >
           {contributor.picUrl ? (
             <img
@@ -96,13 +92,12 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
             />
           ) : (
             <div
-              className={`w-full h-full flex items-center justify-center font-bold text-5xl ${
-                isMentor
+              className={`w-full h-full flex items-center justify-center font-bold text-5xl ${isMentor
                   ? 'bg-gradient-to-br from-[#ffbd2e]/30 to-amber-600/30 text-[#ffbd2e]'
                   : isLeadership
-                  ? 'bg-gradient-to-br from-[#00f2fe]/30 to-cyan-700/30 text-[#00f2fe]'
-                  : 'bg-gradient-to-br from-[#6366f1]/30 to-indigo-800/30 text-[#818cf8]'
-              }`}
+                    ? 'bg-gradient-to-br from-[#00f2fe]/30 to-cyan-700/30 text-[#00f2fe]'
+                    : 'bg-gradient-to-br from-[#6366f1]/30 to-indigo-800/30 text-[#818cf8]'
+                }`}
             >
               {contributor.name.charAt(0)}
             </div>
@@ -116,13 +111,12 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
 
         {/* Designation below name - fully visible without clipping */}
         <p
-          className={`text-xs sm:text-sm font-semibold mb-2 w-full px-1 text-center leading-snug break-words ${
-            isMentor
+          className={`text-xs sm:text-sm font-semibold mb-2 w-full px-1 text-center leading-snug break-words ${isMentor
               ? 'text-[#ffbd2e]'
               : isLeadership
-              ? 'text-[#00f2fe]'
-              : 'text-[#a5b4fc]'
-          }`}
+                ? 'text-[#00f2fe]'
+                : 'text-[#a5b4fc]'
+            }`}
         >
           {contributor.designation || 'Core Member'}
         </p>
@@ -146,13 +140,12 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
             href={contributor.socialLinks.linkedin}
             target="_blank"
             rel="noopener noreferrer"
-            className={`transition-colors ${
-              isMentor
+            className={`transition-colors ${isMentor
                 ? 'text-gray-400 hover:text-[#ffbd2e]'
                 : isLeadership
-                ? 'text-gray-400 hover:text-[#00f2fe]'
-                : 'text-gray-400 hover:text-[#818cf8]'
-            }`}
+                  ? 'text-gray-400 hover:text-[#00f2fe]'
+                  : 'text-gray-400 hover:text-[#818cf8]'
+              }`}
             title="LinkedIn"
           >
             <Linkedin className="w-4 h-4" />
@@ -285,14 +278,22 @@ export function ContributorSection() {
   useEffect(() => {
     if (coreMembers.length <= 1) return;
 
+    // Ensure initial scroll position starts strictly at 0 so first member is always fully visible
+    if (row3Ref.current) {
+      row3Ref.current.scrollLeft = 0;
+      checkScrollState();
+    }
+
     const interval = setInterval(() => {
       const el = row3Ref.current;
       if (!el || isHovered) return;
 
-      const cardStep = 316;
+      const cardStep = 290;
       const maxScroll = el.scrollWidth - el.clientWidth;
 
-      if (el.scrollLeft >= maxScroll - 10) {
+      if (maxScroll <= 10) return; // All cards already fit without scrolling
+
+      if (el.scrollLeft >= maxScroll - 15) {
         // Reset smoothly to start
         el.scrollTo({ left: 0, behavior: 'smooth' });
       } else {
@@ -301,7 +302,7 @@ export function ContributorSection() {
     }, 3500);
 
     return () => clearInterval(interval);
-  }, [coreMembers.length, isHovered]);
+  }, [coreMembers.length, isHovered, checkScrollState]);
 
   // Laptop/Desktop wheel scroll: only scroll horizontally when container overflows viewport
   useEffect(() => {
@@ -358,7 +359,7 @@ export function ContributorSection() {
       {/* Centered Heading */}
       <div className="text-center mb-8">
         <h2 className="section-title text-center">
-          Our <span className="accent-text">Contributors &amp; Team</span>
+          K{'{devs}'} <span className="accent-text">Contributors &amp; Team</span>
         </h2>
         <p className="section-subtitle text-center mx-auto max-w-xl">
           The brilliant minds driving K{'{devs}'} forward, one bracket at a time.
@@ -557,7 +558,7 @@ export function ContributorSection() {
                 <div
                   ref={row3Ref}
                   onScroll={checkScrollState}
-                  className="w-full flex flex-row flex-nowrap justify-start sm:justify-center gap-4 overflow-x-auto py-3 px-2 snap-x snap-mandatory scroll-smooth"
+                  className="w-full flex flex-row flex-nowrap justify-start items-stretch gap-4 overflow-x-auto py-3 px-3 snap-x snap-mandatory scroll-smooth"
                   style={{
                     scrollbarWidth: 'none',
                     msOverflowStyle: 'none',
@@ -565,7 +566,7 @@ export function ContributorSection() {
                   }}
                 >
                   {coreMembers.map((member) => (
-                    <div key={member.id} className="snap-start shrink-0">
+                    <div key={member.id} className="snap-start shrink-0 flex items-stretch">
                       <ContributorCard contributor={member} tier="core" />
                     </div>
                   ))}
