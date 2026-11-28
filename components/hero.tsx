@@ -5,21 +5,19 @@ import { Terminal } from 'lucide-react';
 export function Hero() {
   return (
     <section id="home" className="hero relative overflow-hidden min-h-screen flex items-center justify-center">
-      {/* Background Video Player: 100% Native 4K Full HD Video, Zero YouTube controls, Zero Pause Icons, Zero Subtitles */}
+      {/* Background Video Player: 100% Full HD Native Video, Full Color Clarity & Sharpness */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 flex items-center justify-center select-none">
         <video
           autoPlay
           loop
           muted
           playsInline
-          className="w-full h-full object-cover pointer-events-none opacity-90"
+          className="w-full h-full object-cover pointer-events-none opacity-100"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />
         </video>
-        {/* Light Dark Blur Overlay */}
-        <div className="absolute inset-0 bg-[#0b0f19]/35 backdrop-blur-[1px]" />
-        {/* Soft edge gradients for smooth blending */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0f19]/60 via-transparent to-[#0b0f19]/80" />
+        {/* Very light subtle dark tint only - zero blur, maximum video clarity */}
+        <div className="absolute inset-0 bg-[#0b0f19]/25 pointer-events-none" />
       </div>
 
       <div className="container hero-container relative z-10">
