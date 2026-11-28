@@ -14,14 +14,50 @@ import { Impact } from '@/components/impact';
 import { Contact } from '@/components/contact';
 import { RegistrationForm } from '@/components/registration-form';
 import { JoinModal } from '@/components/join-modal';
+import { RecruitmentModal } from '@/components/recruitment-modal';
 
 export default function Home() {
+  const [mounted, setMounted] = useState(false);
   const [workshops, setWorkshops] = useState<Workshop[]>([]);
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(new Date());
   const [selectedWorkshop, setSelectedWorkshop] = useState<Workshop | null>(null);
   const [regModalOpen, setRegModalOpen] = useState(false);
   const [joinModalOpen, setJoinModalOpen] = useState(false);
+  const [recruitmentModalOpen, setRecruitmentModalOpen] = useState(false);
+
+  // Recruitment 2026 settings & dynamic timer state
+  const [recruitmentSettings, setRecruitmentSettings] = useState<{
+    deadline: string;
+    isOpen: boolean;
+    closedNotice: string;
+  }>({
+    deadline: '2026-12-04T23:59:59+05:30',
+    isOpen: true,
+    closedNotice: '',
+  });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch('/api/recruitment/settings');
+        const data = await res.json();
+        if (data.deadline) {
+          setRecruitmentSettings({
+            deadline: data.deadline,
+            isOpen: data.isOpen ?? true,
+            closedNotice: data.closedNotice || '',
+          });
+        }
+      } catch (err) {
+        console.error('Failed to fetch recruitment settings:', err);
+      }
+    })();
+  }, []);
 
   useEffect(() => {
     (async () => {
@@ -82,6 +118,35 @@ export default function Home() {
     }
   }
 
+  // Calculate Recruitment 2026 countdown timer
+  let recDays = '00';
+  let recHours = '00';
+  let recMins = '00';
+  let recSecs = '00';
+  let isRecruitmentOpen = true; // default true until checked
+
+  if (mounted) {
+    if (recruitmentSettings.isOpen && recruitmentSettings.deadline) {
+      const recDistance = new Date(recruitmentSettings.deadline).getTime() - now.getTime();
+      if (recDistance > 0) {
+        isRecruitmentOpen = true;
+        const rd = Math.floor(recDistance / (1000 * 60 * 60 * 24));
+        const rh = Math.floor((recDistance / (1000 * 60 * 60)) % 24);
+        const rm = Math.floor((recDistance / (1000 * 60)) % 60);
+        const rs = Math.floor((recDistance / 1000) % 60);
+
+        recDays = String(rd).padStart(2, '0');
+        recHours = String(rh).padStart(2, '0');
+        recMins = String(rm).padStart(2, '0');
+        recSecs = String(rs).padStart(2, '0');
+      } else {
+        isRecruitmentOpen = false;
+      }
+    } else {
+      isRecruitmentOpen = false;
+    }
+  }
+
   return (
     <>
       <Navbar />
@@ -90,26 +155,26 @@ export default function Home() {
       <Impact />
 
       {/* Dynamic Workshops Section */}
-      <section id="workshops" className="container mx-auto px-6 py-20 max-w-6xl">
+      <section id="workshops" className="container mx-auto px-4 sm:px-6 py-16 sm:py-20 max-w-6xl">
         <h2 className="section-title">
-          Active Workshops &amp; <span className="accent-text">Hackathons</span>
+          Club Workshops &amp; <span className="accent-text">Hackathons</span>
         </h2>
-        <p className="section-subtitle">Register for upcoming events. Spots are limited.</p>
+        <p className="section-subtitle">Explore upcoming sessions and past completed events.</p>
 
         {loading ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="glass-card h-80 animate-pulse" />
+              <div key={i} className="glass-card h-64 sm:h-80 animate-pulse" />
             ))}
           </div>
-        ) : activeWorkshops.length === 0 ? (
-          <div className="glass-card p-12 text-center">
-            <p className="text-muted-custom text-lg">No active registrations right now.</p>
-            <p className="text-muted-custom text-sm mt-2">Check back soon — new events are added regularly.</p>
+        ) : workshops.length === 0 ? (
+          <div className="glass-card p-8 sm:p-12 text-center">
+            <p className="text-muted-custom text-base sm:text-lg">No workshops available right now.</p>
+            <p className="text-muted-custom text-xs sm:text-sm mt-2">Check back soon — new events are added regularly.</p>
           </div>
         ) : (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {activeWorkshops.map((w) => (
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
+            {workshops.map((w) => (
               <WorkshopCard key={w.id} workshop={w} />
             ))}
           </div>
@@ -162,72 +227,83 @@ export default function Home() {
                 <h3>Ready to Join?</h3>
                 <p>Register for our active club events and workshops. Remember to use your official email address.</p>
 
-                {/* OPEN STATE */}
-                {isTimerOpen && nearestWorkshop && (
-                  <div id="reg-open-state" className="w-full">
-                    <div className="timer-box">
-                      <div className="timer-label"><i className="fas fa-hourglass-half"></i> Registration for <strong>{nearestWorkshop.title}</strong> closes in</div>
-                      <div className="timer-display">
-                        <div className="timer-unit">
-                          <span>{days}</span>
-                          <small>Days</small>
+                {/* Recruitment 2027 Direct Application Button & Live Countdown Timer */}
+                {isRecruitmentOpen ? (
+                  <div className="w-full my-2 p-3.5 sm:p-6 rounded-2xl bg-gradient-to-b from-[#0b1528] via-[#0d1e38] to-[#0b1528] border-2 border-[#00f2fe]/50 shadow-[0_0_35px_rgba(0,242,254,0.2)] text-center relative overflow-hidden box-border">
+                    {/* Top Accent Glow Line */}
+                    <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#00f2fe] to-transparent" />
+
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3.5 sm:py-1 rounded-full bg-[#00f2fe]/10 border border-[#00f2fe]/40 text-[10px] sm:text-xs uppercase tracking-wider text-[#00f2fe] font-bold mb-2">
+                      <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#00f2fe] animate-ping" />
+                      Now Open • Recruitment 2027
+                    </div>
+                    <h4 className="text-base sm:text-2xl font-black text-white mb-1.5 sm:mb-2 tracking-tight">
+                      KIIT Coding Club Recruitment 2027
+                    </h4>
+                    <p className="text-[11px] sm:text-xs text-gray-300 mb-3 sm:mb-4 max-w-md mx-auto leading-relaxed">
+                      Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media &amp; Web Developer.
+                    </p>
+
+                    {/* Recruitment Countdown Timer Box */}
+                    <div className="timer-box mb-3 sm:mb-5 bg-black/50 border border-[#00f2fe]/30 rounded-xl p-2.5 sm:p-3.5">
+                      <div className="timer-label text-[11px] sm:text-xs font-semibold text-[#00f2fe] mb-1.5 sm:mb-2 flex items-center justify-center gap-1.5">
+                        <i className="fas fa-hourglass-half text-xs sm:text-sm"></i> Registration closes in:
+                      </div>
+                      <div className="timer-display flex items-center justify-center gap-1 sm:gap-2">
+                        <div className="timer-unit bg-white/5 border border-white/10 rounded-lg px-1.5 py-1 sm:px-3 sm:py-2 min-w-[42px] sm:min-w-[55px]">
+                          <span suppressHydrationWarning className="text-base sm:text-2xl font-black text-white block leading-tight">{recDays}</span>
+                          <small className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Days</small>
                         </div>
-                        <div className="timer-sep">:</div>
-                        <div className="timer-unit">
-                          <span>{hours}</span>
-                          <small>Hours</small>
+                        <div className="timer-sep text-sm sm:text-xl font-bold text-[#00f2fe]">:</div>
+                        <div className="timer-unit bg-white/5 border border-white/10 rounded-lg px-1.5 py-1 sm:px-3 sm:py-2 min-w-[42px] sm:min-w-[55px]">
+                          <span suppressHydrationWarning className="text-base sm:text-2xl font-black text-white block leading-tight">{recHours}</span>
+                          <small className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Hours</small>
                         </div>
-                        <div className="timer-sep">:</div>
-                        <div className="timer-unit">
-                          <span>{mins}</span>
-                          <small>Mins</small>
+                        <div className="timer-sep text-sm sm:text-xl font-bold text-[#00f2fe]">:</div>
+                        <div className="timer-unit bg-white/5 border border-white/10 rounded-lg px-1.5 py-1 sm:px-3 sm:py-2 min-w-[42px] sm:min-w-[55px]">
+                          <span suppressHydrationWarning className="text-base sm:text-2xl font-black text-white block leading-tight">{recMins}</span>
+                          <small className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Mins</small>
                         </div>
-                        <div className="timer-sep">:</div>
-                        <div className="timer-unit">
-                          <span>{secs}</span>
-                          <small>Secs</small>
+                        <div className="timer-sep text-sm sm:text-xl font-bold text-[#00f2fe]">:</div>
+                        <div className="timer-unit bg-white/5 border border-white/10 rounded-lg px-1.5 py-1 sm:px-3 sm:py-2 min-w-[42px] sm:min-w-[55px]">
+                          <span suppressHydrationWarning className="text-base sm:text-2xl font-black text-white block leading-tight">{recSecs}</span>
+                          <small className="text-[9px] sm:text-[10px] text-gray-400 uppercase tracking-wider font-semibold">Secs</small>
                         </div>
                       </div>
                     </div>
+
+                    {/* Colorful, Glowing, High-Contrast Fill Button */}
                     <button
-                      onClick={() => {
-                        setSelectedWorkshop(nearestWorkshop);
-                        setRegModalOpen(true);
-                      }}
-                      className="btn btn-primary btn-register"
+                      onClick={() => setRecruitmentModalOpen(true)}
+                      className="w-full py-3 sm:py-4 px-3 sm:px-6 rounded-xl text-xs sm:text-base font-black text-black bg-gradient-to-r from-[#00f2fe] via-[#38ef7d] to-[#00f2fe] bg-[length:200%_auto] hover:bg-right shadow-[0_0_25px_rgba(0,242,254,0.6)] hover:shadow-[0_0_35px_rgba(56,239,125,0.8)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 flex items-center justify-center gap-2 sm:gap-3 cursor-pointer border-none uppercase tracking-wide"
                     >
-                      <i className="fas fa-pencil-alt"></i> Register Now
+                      <i className="fas fa-file-signature text-base sm:text-xl"></i>
+                      <span>Fill Recruitment Form 2027</span>
+                      <i className="fas fa-arrow-right text-xs sm:text-base"></i>
                     </button>
-                    <p className="reg-open-note"><i className="fas fa-exclamation-circle"></i> Use your official KIIT Email ID only</p>
+                    <p className="text-[10px] sm:text-[11px] text-gray-400 mt-2 sm:mt-2.5 flex items-center justify-center gap-1">
+                      <i className="fas fa-info-circle text-[#00f2fe]"></i>
+                      Official KIIT Email ID (@kiit.ac.in) • Closes 4 Dec 11:59 PM
+                    </p>
                   </div>
-                )}
-
-                {/* CLOSED STATE */}
-                {!isTimerOpen && (
-                  <div id="reg-closed-state" className="w-full">
-                    <div className="status-indicator">
-                      <i className="fas fa-times"></i> Registration Closed
+                ) : (
+                  /* CLOSED STATE - Appears ONLY when deadline has passed (e.g. 5 Dec onwards) */
+                  <div className="w-full my-4 p-5 rounded-xl bg-red-500/10 border border-red-500/30 text-left">
+                    <div className="flex items-center gap-2 text-red-400 font-bold text-base mb-3">
+                      <span className="p-1 rounded-full bg-red-500/20"><i className="fas fa-times"></i></span>
+                      Registration Closed
                     </div>
-                    
-                    {nearestWorkshop && (
-                      <button
-                        onClick={() => {
-                          setSelectedWorkshop(nearestWorkshop);
-                          setJoinModalOpen(true);
-                        }}
-                        className="btn btn-primary w-full py-4 text-black font-bold text-lg mb-6 flex items-center justify-center gap-2"
-                      >
-                        <i className="fas fa-play-circle"></i> Join Live Session
-                      </button>
-                    )}
-
-                    <div className="action-note">
-                      <i className="fas fa-clock"></i>
-                      <div>
-                        <p>If anyone still wishes to register at this moment, please fill out the form available in the Contact &amp; Support section. After submitting the form, you will be redirected to send your details via WhatsApp or Email.</p>
-                        <p className="mt-2.5">We sincerely thank everyone who has already completed their registration. Your support means a lot to us. A confirmation email with further details will be sent to you soon, so please keep checking your email regularly.</p>
-                        <p className="mt-2.5">Thank you.</p>
-                      </div>
+                    <div className="text-xs text-gray-300 space-y-3 leading-relaxed">
+                      <p>
+                        {recruitmentSettings.closedNotice ||
+                          'If anyone still wishes to register at this moment, please fill out the form available in the Contact & Support section. After submitting the form, you will be redirected to send your details via WhatsApp or Email.'}
+                      </p>
+                      <p>
+                        We sincerely thank everyone who has already completed their registration. Your support means a lot to us. A confirmation email with further details will be sent to you soon, so please keep checking your email regularly.
+                      </p>
+                      <p className="font-semibold text-white pt-1">
+                        Thank you. — Sumit Kumar (President, K{'{devs}'})
+                      </p>
                     </div>
                   </div>
                 )}
@@ -256,6 +332,11 @@ export default function Home() {
           onOpenChange={setJoinModalOpen}
         />
       )}
+
+      <RecruitmentModal
+        open={recruitmentModalOpen}
+        onOpenChange={setRecruitmentModalOpen}
+      />
     </>
   );
 }
