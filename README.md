@@ -26,7 +26,7 @@ Official KIIT Koding Club portal built with Next.js (App Router), Tailwind CSS, 
    ```
 ```bash 
 git add .
-git commit -m "Fix: Fix all the issue"
+git commit -m "Fix:BG video"
 git push -u origin main
 
 ```

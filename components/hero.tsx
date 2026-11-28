@@ -1,12 +1,26 @@
 'use client';
 
-import { Terminal, ChevronDown } from 'lucide-react';
+import { Terminal } from 'lucide-react';
 
 export function Hero() {
   return (
-    <section id="home" className="hero relative">
+    <section id="home" className="hero relative overflow-hidden">
+      {/* Background Video Player: Full Screen, Muted, Autoplay, Looping */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
+        <iframe
+          src="https://www.youtube.com/embed/p6kiIAZSvk0?autoplay=1&mute=1&controls=0&loop=1&playlist=p6kiIAZSvk0&playsinline=1&rel=0&showinfo=0&modestbranding=1&enablejsapi=1"
+          title="K{devs} Hero Background Video"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          className="absolute top-1/2 left-1/2 w-[150vw] h-[150vh] min-w-[100%] min-h-[100%] -translate-x-1/2 -translate-y-1/2 object-cover scale-125 pointer-events-none opacity-45"
+          style={{ border: 'none' }}
+        />
+        {/* Black Blur Overlay over the entire background */}
+        <div className="absolute inset-0 bg-[#0b0f19]/75 backdrop-blur-[6px]" />
+        {/* Subtle Gradient Transition at Top and Bottom for smooth blending */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0f19]/80 via-transparent to-[#0b0f19]" />
+      </div>
 
-      <div className="container hero-container">
+      <div className="container hero-container relative z-10">
         <div className="hero-content text-left">
           <div className="badge">
             <Terminal className="w-4 h-4" />
