@@ -206,29 +206,46 @@ export async function POST(req: NextRequest) {
     const docRef = await adminDb.collection('recruitments').add(applicationData);
     await adminDb.collection('recruitments_2026').doc(docRef.id).set(applicationData);
 
-    // Send confirmation email asynchronously (also send to personalEmail if provided)
-    sendRecruitmentConfirmationEmail({
-      to: trimmedKiitEmail,
-      name: applicationData.name,
-      position: applicationData.position,
-      department: applicationData.department,
-      rollNo: applicationData.rollNo,
-    }).catch((err) => console.error('Failed to send confirmation email to KIIT ID:', err));
+    // Send confirmation email synchronously right now so it is delivered immediately on form submit!
+    let emailSent = false;
+    let emailError: string | null = null;
 
-    if (applicationData.personalEmail && applicationData.personalEmail !== trimmedKiitEmail) {
-      sendRecruitmentConfirmationEmail({
-        to: applicationData.personalEmail,
+    try {
+      const emailResult = await sendRecruitmentConfirmationEmail({
+        to: trimmedKiitEmail,
         name: applicationData.name,
         position: applicationData.position,
         department: applicationData.department,
         rollNo: applicationData.rollNo,
-      }).catch((err) => console.error('Failed to send confirmation email to personal ID:', err));
+      });
+
+      emailSent = emailResult.success;
+      if (!emailResult.success) {
+        emailError = String(emailResult.error || 'Failed to dispatch email');
+        console.warn('Confirmation email dispatch note:', emailError);
+      }
+
+      // Also send copy to personal email if provided
+      if (applicationData.personalEmail && applicationData.personalEmail !== trimmedKiitEmail) {
+        await sendRecruitmentConfirmationEmail({
+          to: applicationData.personalEmail,
+          name: applicationData.name,
+          position: applicationData.position,
+          department: applicationData.department,
+          rollNo: applicationData.rollNo,
+        }).catch((e) => console.error('Personal email copy error:', e));
+      }
+    } catch (e: any) {
+      console.error('Email sending failed in submission handler:', e);
+      emailError = e.message;
     }
 
     return NextResponse.json({
       success: true,
       id: docRef.id,
       whatsappLink: WHATSAPP_GROUP_URL,
+      emailSent,
+      emailError,
     });
   } catch (error) {
     console.error('Recruitment submission error:', error);
