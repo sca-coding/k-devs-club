@@ -29,6 +29,9 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
   const isVicePresident = tier === 'vice_president';
   const isLeadership = isPresident || isVicePresident; // President & VP share the same cyan color theme
 
+  // Interactive icon rotation state on click / touch
+  const [rotated, setRotated] = useState(false);
+
   // Top badge text & icon
   const badgeLabel = isMentor
     ? 'Mentor'
@@ -40,7 +43,7 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
 
   return (
     <div
-      className={`glass-card pt-6 pb-4 px-3 sm:pt-7 sm:pb-5 sm:px-4 text-center group flex flex-col items-center justify-between transition-all duration-300 relative rounded-3xl w-[260px] sm:w-[280px] shrink-0 box-border ${
+      className={`glass-card pt-6 pb-4 px-3 sm:pt-7 sm:pb-5 sm:px-4 text-center group flex flex-col items-center justify-between transition-all duration-300 relative rounded-3xl w-[265px] sm:w-[285px] shrink-0 box-border ${
         isMentor
           ? 'border-2 border-[#ffbd2e]/80 bg-gradient-to-b from-[#ffbd2e]/20 via-[#0b0f19] to-[#0b0f19] shadow-[0_0_35px_rgba(255,189,46,0.22)]'
           : isLeadership
@@ -48,25 +51,33 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
           : 'border-2 border-[#6366f1]/60 hover:border-[#818cf8] bg-gradient-to-b from-[#6366f1]/10 via-[#0d1424] to-[#0d1424] shadow-[0_4px_25px_rgba(99,102,241,0.2)]'
       }`}
     >
-      {/* Top Floating Badge on EVERY card */}
+      {/* Top Floating Badge on EVERY card with rotation on hover & click/touch */}
       <span
-        className={`absolute -top-3.5 px-4 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest shadow-lg flex items-center gap-1 z-20 ${
+        onClick={() => setRotated(!rotated)}
+        onTouchStart={() => setRotated(!rotated)}
+        className={`absolute -top-3.5 px-4 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest shadow-lg flex items-center gap-1.5 z-20 cursor-pointer select-none transition-transform duration-300 active:scale-95 whitespace-nowrap ${
           isMentor
-            ? 'bg-[#ffbd2e] text-black'
+            ? 'bg-[#ffbd2e] text-black shadow-[0_0_15px_rgba(255,189,46,0.5)]'
             : isLeadership
-            ? 'bg-[#00f2fe] text-black shadow-[0_0_15px_rgba(0,242,254,0.4)]'
-            : 'bg-[#6366f1] text-white shadow-[0_0_15px_rgba(99,102,241,0.4)]'
+            ? 'bg-[#00f2fe] text-black shadow-[0_0_15px_rgba(0,242,254,0.5)]'
+            : 'bg-[#6366f1] text-white shadow-[0_0_15px_rgba(99,102,241,0.5)]'
         }`}
       >
-        {isMentor ? (
-          <Award className="w-3.5 h-3.5" />
-        ) : (
-          <Sparkles className="w-3.5 h-3.5" />
-        )}
-        <span className="truncate max-w-[150px]">{badgeLabel}</span>
+        <span
+          className={`inline-block transition-transform duration-700 ease-out group-hover:rotate-[360deg] ${
+            rotated ? 'rotate-[360deg]' : 'rotate-0'
+          }`}
+        >
+          {isMentor ? (
+            <Award className="w-3.5 h-3.5" />
+          ) : (
+            <Sparkles className="w-3.5 h-3.5" />
+          )}
+        </span>
+        <span className="whitespace-nowrap">{badgeLabel}</span>
       </span>
 
-      <div className="w-full flex flex-col items-center">
+      <div className="w-full flex flex-col items-center flex-grow justify-start">
         {/* Massive Profile Image dominating card top with tight bottom margin */}
         <div
           className={`w-52 h-52 sm:w-56 sm:h-56 rounded-full overflow-hidden mx-auto mb-3 transition-all shrink-0 ${
@@ -98,14 +109,14 @@ function ContributorCard({ contributor, tier }: ContributorCardProps) {
           )}
         </div>
 
-        {/* Member Name */}
-        <h3 className="font-bold text-white text-base sm:text-lg tracking-tight mb-0.5 line-clamp-1 w-full px-1">
+        {/* Member Name - full name clearly visible without truncation */}
+        <h3 className="font-bold text-white text-base sm:text-lg tracking-tight mb-1 w-full px-1 text-center break-words leading-tight">
           {contributor.name}
         </h3>
 
-        {/* Designation below name */}
+        {/* Designation below name - fully visible without clipping */}
         <p
-          className={`text-xs sm:text-sm font-semibold mb-2 line-clamp-1 w-full px-1 ${
+          className={`text-xs sm:text-sm font-semibold mb-2 w-full px-1 text-center leading-snug break-words ${
             isMentor
               ? 'text-[#ffbd2e]'
               : isLeadership

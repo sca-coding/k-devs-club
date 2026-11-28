@@ -857,6 +857,43 @@
   color: var(--accent);
 }
 
+/* --- Attractive Glowing Section Titles & Subtitles (Centered Across Landing Page) --- */
+.section-title {
+  text-align: center;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 0.75rem;
+  line-height: 1.2;
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.section-title span,
+.section-title .accent-text {
+  background: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #a855f7 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+  filter: drop-shadow(0 0 16px rgba(0, 242, 254, 0.45));
+}
+
+.section-subtitle {
+  text-align: center;
+  color: #94a3b8;
+  font-size: clamp(0.95rem, 2vw, 1.15rem);
+  max-width: 680px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-bottom: 3rem;
+  line-height: 1.6;
+  font-weight: 400;
+}
+
 .text-muted-custom {
   color: var(--text-muted);
 }

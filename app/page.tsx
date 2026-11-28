@@ -220,12 +220,12 @@ export default function Home() {
             </div>
 
             <div className="registration-action">
-              <div className="action-card">
+              <div className="flex flex-col items-center justify-center text-center p-2 sm:p-4">
                 <div className="action-icon">
                   <i className="fas fa-user-plus"></i>
                 </div>
-                <h3>Ready to Join?</h3>
-                <p>Register for our active club events and workshops. Remember to use your official email address.</p>
+                <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">Ready to Join?</h3>
+                <p className="text-muted-custom text-sm mb-4 max-w-md mx-auto">Register for our active club events and workshops. Remember to use your official email address.</p>
 
                 {/* Recruitment 2027 Direct Application Button & Live Countdown Timer */}
                 {isRecruitmentOpen ? (

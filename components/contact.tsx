@@ -94,26 +94,38 @@ ${emailForm.queryMessage}`;
         <h2 className="section-title">Contact &amp; <span>Support</span></h2>
         <p className="section-subtitle">Get in touch with the K{'{devs}'} team for queries and support</p>
 
-        <div className="contact-options">
-          <div className="contact-option">
-            <div className="contact-icon-circle whatsapp-circle">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 mt-6">
+          <div className="flex flex-col items-center text-center p-2 sm:p-4">
+            <div className="contact-icon-circle whatsapp-circle shadow-[0_0_25px_rgba(37,211,102,0.4)] animate-bounce duration-1000">
               <i className="fab fa-whatsapp"></i>
             </div>
-            <h3>WhatsApp Query</h3>
-            <p>Fill a quick form with your details and query. We&apos;ll redirect you to WhatsApp with all information pre-filled for easy communication.</p>
-            <button id="whatsappBtn" onClick={() => setWaModal(true)} className="btn btn-whatsapp-contact">
-              <i className="fab fa-whatsapp"></i> WhatsApp Query
+            <h3 className="text-xl font-bold text-white mb-2">WhatsApp Query</h3>
+            <p className="text-muted-custom text-sm mb-6 max-w-sm">
+              Fill a quick form with your details and query. We&apos;ll redirect you to WhatsApp with all information pre-filled for easy communication.
+            </p>
+            <button
+              id="whatsappBtn"
+              onClick={() => setWaModal(true)}
+              className="w-full sm:w-auto min-w-[220px] py-3.5 px-6 rounded-xl font-bold text-black bg-[#25d366] hover:bg-[#20ba59] shadow-[0_0_25px_rgba(37,211,102,0.5)] hover:shadow-[0_0_35px_rgba(37,211,102,0.8)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i className="fab fa-whatsapp text-lg"></i> WhatsApp Query
             </button>
           </div>
 
-          <div className="contact-option">
-            <div className="contact-icon-circle email-circle">
+          <div className="flex flex-col items-center text-center p-2 sm:p-4">
+            <div className="contact-icon-circle email-circle shadow-[0_0_25px_rgba(231,76,60,0.4)] animate-bounce duration-1000">
               <i className="fas fa-envelope"></i>
             </div>
-            <h3>Email Query</h3>
-            <p>For detailed queries, use our email form. We&apos;ll respond to your KIIT email within 24 hours.</p>
-            <button id="emailQueryBtn" onClick={() => setEmailModal(true)} className="btn btn-email-contact">
-              <i className="fas fa-envelope"></i> Send Email Query
+            <h3 className="text-xl font-bold text-white mb-2">Email Query</h3>
+            <p className="text-muted-custom text-sm mb-6 max-w-sm">
+              For detailed queries, use our email form. We&apos;ll respond to your KIIT email within 24 hours.
+            </p>
+            <button
+              id="emailQueryBtn"
+              onClick={() => setEmailModal(true)}
+              className="w-full sm:w-auto min-w-[220px] py-3.5 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-[#e74c3c] to-[#c0392b] hover:from-[#d63031] hover:to-[#a8251e] shadow-[0_0_25px_rgba(231,76,60,0.5)] hover:shadow-[0_0_35px_rgba(231,76,60,0.8)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <i className="fas fa-envelope text-lg"></i> Send Email Query
             </button>
           </div>
         </div>
