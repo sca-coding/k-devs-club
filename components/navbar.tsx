@@ -157,11 +157,20 @@ export function Navbar() {
               </ul>
             )}
 
-            {/* Right side Register Button */}
-            <div className="flex items-center">
+            {/* Right side Buttons: Ask AI on Laptop/Desktop, Register on Mobile */}
+            <div className="flex items-center gap-2.5">
+              {/* Ask AI: visible on laptop/desktop (md and up) */}
+              <button
+                onClick={() => setAiOpen(!aiOpen)}
+                className="hidden md:flex py-2 px-4 rounded-xl bg-gradient-to-r from-[#00f2fe] to-[#4facfe] text-black font-bold text-xs items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#00f2fe]/20"
+              >
+                <Sparkles className="w-3.5 h-3.5" /> Ask AI
+              </button>
+
+              {/* Register: visible on mobile in header */}
               <a
                 href="#registration"
-                className="py-1.5 px-3 md:py-2 md:px-4 rounded-xl bg-gradient-to-r from-[#00f2fe] via-[#4facfe] to-[#a855f7] text-black font-extrabold text-xs flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#00f2fe]/30 border border-white/20"
+                className="md:hidden py-1.5 px-3 rounded-xl bg-gradient-to-r from-[#00f2fe] via-[#4facfe] to-[#a855f7] text-black font-extrabold text-xs flex items-center gap-1.5 hover:scale-105 active:scale-95 transition-all shadow-lg shadow-[#00f2fe]/30 border border-white/20"
               >
                 <div className="w-4 h-4 rounded-full bg-black/80 p-0.5 flex items-center justify-center shrink-0">
                   <img src="/Kdevs.png" alt="K{devs}" className="w-full h-full object-contain" />
