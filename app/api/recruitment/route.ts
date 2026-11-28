@@ -5,15 +5,18 @@ import nodemailer from 'nodemailer';
 const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/Bnvd4ifr75eBoK4mDyGL4O?mode=gi_t';
 
 const getTransporter = () => {
-  if (process.env.SMTP_HOST) {
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const port = parseInt(process.env.SMTP_PORT || '587', 10);
+  const user = process.env.SMTP_USER || '2570237@kiit.ac.in';
+  const pass = (process.env.SMTP_PASS || 'bkhk fbom doon rwpy').replace(/\s+/g, '');
+
+  if (user && pass) {
     return nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: parseInt(process.env.SMTP_PORT || '587', 10),
+      host,
+      port,
       secure: process.env.SMTP_SECURE === 'true',
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
+      auth: { user, pass },
+      tls: { rejectUnauthorized: false },
     });
   }
   return null;

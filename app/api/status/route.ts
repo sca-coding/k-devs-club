@@ -10,13 +10,15 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
-    // Query registrations collection
+    const cleanEmail = email.trim().toLowerCase();
+
+    // 1. Query workshop registrations
     const registrationsSnapshot = await adminDb
       .collection('registrations')
-      .where('email', '==', email.toLowerCase())
+      .where('email', '==', cleanEmail)
       .get();
 
-    const results: any[] = [];
+    const workshopResults: any[] = [];
 
     // Fetch workshop details for each registration
     for (const doc of registrationsSnapshot.docs) {
@@ -37,7 +39,8 @@ export async function GET(req: NextRequest) {
         }
       }
 
-      results.push({
+      workshopResults.push({
+        type: 'workshop',
         id: reg.id,
         workshopId: reg.workshopId || workshopId,
         name: reg.name,
@@ -53,8 +56,79 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    return NextResponse.json(results);
+    // 2. Query recruitment cohort applications for this email
+    const recruitmentsSnap = await adminDb
+      .collection('recruitments')
+      .where('kiitEmail', '==', cleanEmail)
+      .get();
+
+    const recruitmentResults: any[] = [];
+
+    // Fetch current recruitment settings (Google Meet link and meeting schedule)
+    const settingsDoc = await adminDb.collection('settings').doc('recruitment_cohort').get();
+    const cohortSettings = settingsDoc.exists ? settingsDoc.data() : null;
+
+    const meetLink = cohortSettings?.meetLink || 'https://meet.google.com/pwq-tnnk-hjc';
+    const meetTime = cohortSettings?.meetTime || '2026-12-05T10:00:00+05:30';
+    const showMeetButton = cohortSettings?.showMeetButton ?? false;
+
+    recruitmentsSnap.forEach((doc) => {
+      const r = doc.data();
+      recruitmentResults.push({
+        type: 'recruitment',
+        id: doc.id,
+        name: r.name,
+        rollNo: r.rollNo,
+        department: r.department,
+        kiitEmail: r.kiitEmail,
+        position: r.position,
+        year: r.year || cohortSettings?.activeYear || '2027',
+        status: r.status || 'pending',
+        createdAt: r.createdAt,
+        meetLink,
+        meetTime,
+        showMeetButton,
+      });
+    });
+
+    // Check legacy recruitments_2026 if not found
+    if (recruitmentResults.length === 0) {
+      const legSnap = await adminDb
+        .collection('recruitments_2026')
+        .where('kiitEmail', '==', cleanEmail)
+        .get();
+
+      legSnap.forEach((doc) => {
+        const r = doc.data();
+        recruitmentResults.push({
+          type: 'recruitment',
+          id: doc.id,
+          name: r.name,
+          rollNo: r.rollNo,
+          department: r.department,
+          kiitEmail: r.kiitEmail,
+          position: r.position,
+          year: r.year || '2026',
+          status: r.status || 'pending',
+          createdAt: r.createdAt,
+          meetLink,
+          meetTime,
+          showMeetButton,
+        });
+      });
+    }
+
+    return NextResponse.json({
+      workshops: workshopResults,
+      recruitments: recruitmentResults,
+      settings: {
+        meetLink,
+        meetTime,
+        showMeetButton,
+      },
+    });
   } catch (error) {
+    console.error('Status check error:', error);
     return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to search' }, { status: 500 });
   }
 }

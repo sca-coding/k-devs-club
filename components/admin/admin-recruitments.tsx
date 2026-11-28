@@ -49,6 +49,20 @@ export function AdminRecruitments() {
   const [filterYear, setFilterYear] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
 
+  // Track expanded applicant ID (click opens details; scrolling closes dropdown)
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  // Close dropdown on page scroll
+  useEffect(() => {
+    function handleScroll() {
+      if (expandedId) {
+        setExpandedId(null);
+      }
+    }
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [expandedId]);
+
   // Cohort & Form Editor State
   const [showSettings, setShowSettings] = useState(false);
   const [settingsSaving, setSettingsSaving] = useState(false);
@@ -59,6 +73,9 @@ export function AdminRecruitments() {
     isOpen: true,
     closedNotice: '',
     whatsappGroupUrl: 'https://chat.whatsapp.com/Bnvd4ifr75eBoK4mDyGL4O?mode=gi_t',
+    meetLink: 'https://meet.google.com/pwq-tnnk-hjc',
+    meetTime: '2026-12-05T10:00',
+    showMeetButton: false,
     positions: [
       'President',
       'Vice President',
@@ -96,6 +113,9 @@ export function AdminRecruitments() {
         const pad = (n: number) => String(n).padStart(2, '0');
         const formattedDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 
+        const mD = new Date(data.settings.meetTime || '2026-12-05T10:00:00+05:30');
+        const formattedMeetTime = `${mD.getFullYear()}-${pad(mD.getMonth() + 1)}-${pad(mD.getDate())}T${pad(mD.getHours())}:${pad(mD.getMinutes())}`;
+
         setSettings({
           activeYear: data.settings.activeYear || '2027',
           title: data.settings.title || 'KIIT Coding Club Recruitment 2027',
@@ -103,6 +123,9 @@ export function AdminRecruitments() {
           isOpen: data.settings.isOpen ?? true,
           closedNotice: data.settings.closedNotice || '',
           whatsappGroupUrl: data.settings.whatsappGroupUrl || '',
+          meetLink: data.settings.meetLink || 'https://meet.google.com/pwq-tnnk-hjc',
+          meetTime: formattedMeetTime,
+          showMeetButton: data.settings.showMeetButton ?? false,
           positions: data.settings.positions || [],
           departments: data.settings.departments || [],
         });
@@ -144,6 +167,9 @@ export function AdminRecruitments() {
           isOpen: settings.isOpen,
           closedNotice: settings.closedNotice,
           whatsappGroupUrl: settings.whatsappGroupUrl,
+          meetLink: settings.meetLink,
+          meetTime: new Date(settings.meetTime).toISOString(),
+          showMeetButton: settings.showMeetButton,
           positions: settings.positions,
           departments: settings.departments,
         }),
@@ -213,11 +239,20 @@ export function AdminRecruitments() {
         },
         body: JSON.stringify({ id, status }),
       });
-      if (!res.ok) throw new Error('Status update failed');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Status update failed');
       setApplications((prev) =>
         prev.map((app) => (app.id === id ? { ...app, status } : app))
       );
-      toast.success(`Application marked as ${status}`);
+      if (status === 'shortlisted' || status === 'selected') {
+        if (data.emailSent) {
+          toast.success(`Marked as ${status}! Confirmation email delivered to candidate.`);
+        } else {
+          toast.warning(`Marked as ${status}, but email could not be delivered: ${data.emailError || 'Google SMTP Bad Credentials'}`);
+        }
+      } else {
+        toast.success(`Application marked as ${status}`);
+      }
     } catch (e: any) {
       toast.error(e.message || 'Failed to update status');
     }
@@ -458,6 +493,55 @@ export function AdminRecruitments() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-white/10 pt-3">
+              <div>
+                <label className="text-xs font-semibold text-gray-300 block mb-1">Google Meet Link</label>
+                <input
+                  type="url"
+                  value={settings.meetLink}
+                  onChange={(e) => setSettings({ ...settings, meetLink: e.target.value })}
+                  placeholder="https://meet.google.com/..."
+                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-[#00f2fe]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-300 block mb-1">Meet Schedule Time (Saturday Dec 5)</label>
+                <input
+                  type="datetime-local"
+                  value={settings.meetTime}
+                  onChange={(e) => setSettings({ ...settings, meetTime: e.target.value })}
+                  className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-[#00f2fe]"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-semibold text-gray-300 block mb-1">Show Join Meet Button</label>
+                <div className="flex items-center gap-4 mt-2">
+                  <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
+                    <input
+                      type="radio"
+                      name="showMeetButton"
+                      checked={settings.showMeetButton}
+                      onChange={() => setSettings({ ...settings, showMeetButton: true })}
+                      className="accent-[#00f2fe]"
+                    />
+                    Live (Show Join Button)
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-white cursor-pointer">
+                    <input
+                      type="radio"
+                      name="showMeetButton"
+                      checked={!settings.showMeetButton}
+                      onChange={() => setSettings({ ...settings, showMeetButton: false })}
+                      className="accent-[#00f2fe]"
+                    />
+                    Auto (Show Countdown)
+                  </label>
+                </div>
+              </div>
+            </div>
+
             <div>
               <label className="text-xs font-semibold text-gray-300 block mb-1">Notice Displayed When Closed</label>
               <textarea
@@ -601,126 +685,195 @@ export function AdminRecruitments() {
           No candidates found matching the selected filters.
         </div>
       ) : (
-        <div className="space-y-4">
-          {filtered.map((app) => (
-            <div key={app.id} className="glass-card p-5 border border-white/10 rounded-xl space-y-4">
-              <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 border-b border-white/5 pb-3">
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-lg font-bold text-white">{app.name}</h3>
-                    <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#00f2fe]/10 text-[#00f2fe] border border-[#00f2fe]/30 font-semibold">
-                      {app.position}
-                    </span>
-                    <span className="text-[11px] px-2 py-0.5 rounded-md bg-white/5 text-gray-300 border border-white/10">
-                      Cohort {app.year || '2026/27'}
-                    </span>
-                    <span
-                      className={`text-xs px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+        <div className="space-y-3">
+          {filtered.map((app) => {
+            const isExpanded = expandedId === app.id;
+            return (
+              <div
+                key={app.id}
+                className={`glass-card border rounded-xl transition-all duration-200 overflow-hidden ${
+                  isExpanded
+                    ? 'border-[#00f2fe]/60 bg-[#0d1424] shadow-[0_4px_25px_rgba(0,242,254,0.15)]'
+                    : 'border-white/10 hover:border-white/20 bg-[#0b0f19]'
+                }`}
+              >
+                {/* COMPACT SUMMARY HEADER (Matches user screenshot: Name, Position, Cohort, Status, Action buttons) */}
+                <div
+                  onClick={() => setExpandedId(isExpanded ? null : app.id)}
+                  className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 cursor-pointer select-none"
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-base font-bold text-white uppercase tracking-wide truncate">
+                        {app.name}
+                      </h3>
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#00f2fe]/15 text-[#00f2fe] border border-[#00f2fe]/40 font-bold">
+                        {app.position}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-md bg-white/5 text-gray-300 border border-white/10">
+                        Cohort {app.year || '2027'}
+                      </span>
+                      <span
+                        className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                          app.status === 'selected'
+                            ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                            : app.status === 'shortlisted'
+                            ? 'bg-green-500/20 text-green-400 border border-green-500/40'
+                            : app.status === 'rejected'
+                            ? 'bg-red-500/20 text-red-400 border border-red-500/40'
+                            : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40'
+                        }`}
+                      >
+                        {app.status}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-custom mt-1 truncate">
+                      Roll No: <span className="text-gray-300 font-medium">{app.rollNo}</span> • Dept:{' '}
+                      <span className="text-gray-300 font-medium">{app.department}</span> • Applied:{' '}
+                      {new Date(app.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+
+                  {/* Right side Action buttons (stopPropagation to avoid toggling dropdown) */}
+                  <div
+                    className="flex items-center gap-1.5 shrink-0 flex-wrap"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      onClick={() => updateStatus(app.id, 'shortlisted')}
+                      className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1 transition-all ${
+                        app.status === 'shortlisted'
+                          ? 'bg-green-500 text-black font-bold shadow-md'
+                          : 'bg-green-500/20 text-green-400 hover:bg-green-500/30'
+                      }`}
+                      title="Shortlist & Send Email"
+                    >
+                      <CheckCircle className="w-3.5 h-3.5" /> Shortlist
+                    </button>
+                    <button
+                      onClick={() => updateStatus(app.id, 'selected')}
+                      className={`px-3 py-1 text-xs rounded-lg flex items-center gap-1 transition-all font-bold ${
                         app.status === 'selected'
-                          ? 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
-                          : app.status === 'shortlisted'
-                          ? 'bg-green-500/20 text-green-400 border border-green-500/40'
-                          : app.status === 'rejected'
-                          ? 'bg-red-500/20 text-red-400 border border-red-500/40'
-                          : 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/40'
+                          ? 'bg-purple-500 text-white shadow-md'
+                          : 'bg-purple-500/20 text-purple-300 hover:bg-purple-500/30'
+                      }`}
+                      title="Select & Send Position Confirmation Email"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" /> Select
+                    </button>
+                    <button
+                      onClick={() => updateStatus(app.id, 'pending')}
+                      className={`px-2.5 py-1 text-xs rounded-lg flex items-center gap-1 transition-all ${
+                        app.status === 'pending'
+                          ? 'bg-yellow-500 text-black font-bold'
+                          : 'bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30'
                       }`}
                     >
-                      {app.status}
-                    </span>
+                      <Clock className="w-3.5 h-3.5" /> Pending
+                    </button>
+                    <button
+                      onClick={() => handleDelete(app.id)}
+                      className="p-1.5 text-xs rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 ml-1"
+                      title="Delete Application"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                  <p className="text-xs text-muted-custom mt-1">
-                    Roll No: <span className="text-gray-300 font-medium">{app.rollNo}</span> • Dept: <span className="text-gray-300 font-medium">{app.department}</span> • Applied: {new Date(app.createdAt).toLocaleString()}
-                  </p>
                 </div>
 
-                {/* Status action buttons */}
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <button
-                    onClick={() => updateStatus(app.id, 'shortlisted')}
-                    className="px-2.5 py-1 text-xs rounded-lg bg-green-500/20 text-green-400 hover:bg-green-500/30 flex items-center gap-1"
-                  >
-                    <CheckCircle className="w-3.5 h-3.5" /> Shortlist
-                  </button>
-                  <button
-                    onClick={() => updateStatus(app.id, 'selected')}
-                    className="px-2.5 py-1 text-xs rounded-lg bg-purple-500/20 text-purple-300 hover:bg-purple-500/30 flex items-center gap-1 font-bold"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" /> Select
-                  </button>
-                  <button
-                    onClick={() => updateStatus(app.id, 'pending')}
-                    className="px-2.5 py-1 text-xs rounded-lg bg-yellow-500/20 text-yellow-400 hover:bg-yellow-500/30 flex items-center gap-1"
-                  >
-                    <Clock className="w-3.5 h-3.5" /> Pending
-                  </button>
-                  <button
-                    onClick={() => handleDelete(app.id)}
-                    className="p-1.5 text-xs rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30"
-                    title="Delete Application"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
+                {/* EXPANDED DETAILS DROPDOWN (Shown ONLY when candidate row is clicked; closes on page scroll) */}
+                {isExpanded && (
+                  <div className="p-5 border-t border-white/10 bg-[#070b13]/80 space-y-4 animate-in fade-in slide-in-from-top-1 duration-200">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                      <div>
+                        <span className="text-gray-400 block mb-0.5">Official KIIT Email:</span>
+                        <a
+                          href={`mailto:${app.kiitEmail}`}
+                          className="text-[#00f2fe] font-medium hover:underline flex items-center gap-1"
+                        >
+                          <Mail className="w-3.5 h-3.5" /> {app.kiitEmail}
+                        </a>
+                      </div>
 
-              {/* Contact info grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-                <div>
-                  <span className="text-gray-400 block">KIIT Email:</span>
-                  <a href={`mailto:${app.kiitEmail}`} className="text-[#00f2fe] hover:underline flex items-center gap-1 mt-0.5">
-                    <Mail className="w-3 h-3" /> {app.kiitEmail}
-                  </a>
-                </div>
+                      <div>
+                        <span className="text-gray-400 block mb-0.5">WhatsApp Number:</span>
+                        <a
+                          href={`https://wa.me/${app.whatsapp.replace(/\D/g, '')}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-green-400 font-medium hover:underline flex items-center gap-1"
+                        >
+                          <Phone className="w-3.5 h-3.5" /> {app.whatsapp}
+                        </a>
+                      </div>
 
-                <div>
-                  <span className="text-gray-400 block">WhatsApp:</span>
-                  <a href={`https://wa.me/${app.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="text-green-400 hover:underline flex items-center gap-1 mt-0.5">
-                    <Phone className="w-3 h-3" /> {app.whatsapp}
-                  </a>
-                </div>
+                      <div>
+                        <span className="text-gray-400 block mb-0.5">Phone Number:</span>
+                        <span className="text-gray-200 font-medium">{app.phone}</span>
+                      </div>
 
-                <div>
-                  <span className="text-gray-400 block">Phone:</span>
-                  <span className="text-gray-200 mt-0.5 block">{app.phone}</span>
-                </div>
+                      <div>
+                        <span className="text-gray-400 block mb-0.5">Personal Email:</span>
+                        <span className="text-gray-200 font-medium">{app.personalEmail || 'N/A'}</span>
+                      </div>
+                    </div>
 
-                <div>
-                  <span className="text-gray-400 block">Personal Email:</span>
-                  <span className="text-gray-200 mt-0.5 block">{app.personalEmail || 'N/A'}</span>
-                </div>
-              </div>
+                    {/* Social & Portfolio Links */}
+                    <div className="flex flex-wrap gap-2.5 pt-1 text-xs">
+                      {app.linkedin && (
+                        <a
+                          href={app.linkedin}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3.5 py-1.5 rounded-lg bg-blue-500/15 text-blue-400 hover:bg-blue-500/25 border border-blue-500/30 flex items-center gap-1.5 font-medium transition-all"
+                        >
+                          LinkedIn Profile <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {app.github && (
+                        <a
+                          href={app.github}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3.5 py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/20 border border-white/20 flex items-center gap-1.5 font-medium transition-all"
+                        >
+                          GitHub Profile <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {app.portfolio && (
+                        <a
+                          href={app.portfolio}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3.5 py-1.5 rounded-lg bg-purple-500/15 text-purple-400 hover:bg-purple-500/25 border border-purple-500/30 flex items-center gap-1.5 font-medium transition-all"
+                        >
+                          Portfolio Website <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {app.resume && (
+                        <a
+                          href={app.resume}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="px-3.5 py-1.5 rounded-lg bg-[#00f2fe]/15 text-[#00f2fe] hover:bg-[#00f2fe]/25 border border-[#00f2fe]/40 flex items-center gap-1.5 font-bold transition-all"
+                        >
+                          View Resume Drive Link <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
 
-              {/* Links row */}
-              <div className="flex flex-wrap gap-2 pt-1 text-xs">
-                {app.linkedin && (
-                  <a href={app.linkedin} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-lg bg-blue-500/10 text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 flex items-center gap-1">
-                    LinkedIn <ExternalLink className="w-3 h-3" />
-                  </a>
+                    {/* Motivation / Why join essay */}
+                    <div className="bg-[#0b0f19] border border-white/10 rounded-xl p-4 text-xs text-gray-300">
+                      <span className="font-bold text-white block mb-1 text-sm">
+                        Why candidate wants to join KIIT Coding Club:
+                      </span>
+                      <p className="whitespace-pre-wrap leading-relaxed">{app.whyJoin}</p>
+                    </div>
+                  </div>
                 )}
-                {app.github && (
-                  <a href={app.github} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-lg bg-white/10 text-white hover:bg-white/20 border border-white/20 flex items-center gap-1">
-                    GitHub <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-                {app.portfolio && (
-                  <a href={app.portfolio} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-lg bg-purple-500/10 text-purple-400 hover:bg-purple-500/20 border border-purple-500/20 flex items-center gap-1">
-                    Portfolio <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-                {app.resume && (
-                  <a href={app.resume} target="_blank" rel="noreferrer" className="px-3 py-1 rounded-lg bg-[#00f2fe]/10 text-[#00f2fe] hover:bg-[#00f2fe]/20 border border-[#00f2fe]/30 flex items-center gap-1 font-bold">
-                    Resume <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
               </div>
-
-              {/* Why join message */}
-              <div className="bg-white/5 rounded-lg p-3 text-xs text-gray-300">
-                <span className="font-semibold text-white block mb-1">Why want to join KIIT Coding Club:</span>
-                <p className="whitespace-pre-wrap">{app.whyJoin}</p>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

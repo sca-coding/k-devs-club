@@ -25,13 +25,23 @@ export async function GET() {
         ],
         departments: ['MCA', 'BCA', 'M.Sc', 'B.sc'],
         whatsappGroupUrl: 'https://chat.whatsapp.com/Bnvd4ifr75eBoK4mDyGL4O?mode=gi_t',
+        meetLink: 'https://meet.google.com/pwq-tnnk-hjc',
+        meetTime: '2026-12-05T10:00:00+05:30', // Saturday Dec 5
+        showMeetButton: false, // controlled by admin or time
         updatedAt: new Date().toISOString(),
       };
       await docRef.set(defaultData);
       return NextResponse.json(defaultData);
     }
 
-    return NextResponse.json(docSnap.data());
+    const data = docSnap.data() || {};
+    if (!data.meetLink) {
+      data.meetLink = 'https://meet.google.com/pwq-tnnk-hjc';
+    }
+    if (!data.meetTime) {
+      data.meetTime = '2026-12-05T10:00:00+05:30';
+    }
+    return NextResponse.json(data);
   } catch (error) {
     console.error('Error getting recruitment settings:', error);
     return NextResponse.json(
