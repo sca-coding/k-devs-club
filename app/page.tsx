@@ -50,7 +50,7 @@ export default function Home() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/recruitment/settings');
+        const res = await fetch('/api/recruitment/settings', { cache: 'no-store' });
         const data = await res.json();
         if (data.deadline) {
           setRecruitmentSettings({

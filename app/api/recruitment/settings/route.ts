@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminDb } from '@/lib/firebase-admin';
 
+export const dynamic = 'force-dynamic';
+
 // Public GET endpoint for Home page & Modal: returns active recruitment settings
 export async function GET() {
   try {
