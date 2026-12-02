@@ -8,6 +8,7 @@ interface HeroSlide {
   imageUrl: string;
   device: 'desktop' | 'mobile';
   order: number;
+  objectPosition?: string;
 }
 
 export function Hero() {
@@ -61,6 +62,7 @@ export function Hero() {
                 key={slide.id}
                 src={slide.imageUrl}
                 alt=""
+                style={{ objectPosition: slide.objectPosition || '50% 50%' }}
                 className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
                   idx === desktopIdx
                     ? 'opacity-100 scale-100 translate-x-0'
@@ -81,6 +83,7 @@ export function Hero() {
                 key={slide.id}
                 src={slide.imageUrl}
                 alt=""
+                style={{ objectPosition: slide.objectPosition || '50% 50%' }}
                 className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
                   idx === mobileIdx
                     ? 'opacity-100 scale-100 translate-x-0'
@@ -113,26 +116,6 @@ export function Hero() {
           <div className="hero-buttons">
             <a href="#registration" className="btn btn-primary">Compile Your Future</a>
             <a href="#workshops" className="btn btn-secondary">Explore Events -&gt;</a>
-          </div>
-        </div>
-        <div className="hero-visual mt-12 md:mt-0 md:absolute md:bottom-6 md:right-6 md:w-[370px] z-20">
-          <div className="code-window">
-            <div className="window-header">
-              <span className="dot red"></span>
-              <span className="dot yellow"></span>
-              <span className="dot green"></span>
-              <span className="title">k_devs_init.py</span>
-            </div>
-            <div className="window-body">
-              <code>
-                <span className="keyword">class</span> <span className="class-name">Developer</span>:<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;<span className="keyword">def</span> <span className="function">__init__</span>(self, passion):<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.skills = [<span className="string">&quot;Logic&quot;</span>, <span className="string">&quot;Design&quot;</span>]<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;self.community = <span className="string">&quot;K{'{'}devs{'}'}&quot;</span><br /><br />
-                &nbsp;&nbsp;&nbsp;&nbsp;<span className="keyword">def</span> <span className="function">build</span>(self):<br />
-                &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span className="keyword">return</span> <span className="string">&quot;Innovation unlocked&quot;</span><br />
-              </code>
-            </div>
           </div>
         </div>
       </div>

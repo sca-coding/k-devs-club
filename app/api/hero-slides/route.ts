@@ -48,13 +48,14 @@ export async function PATCH(req: NextRequest) {
       await batch.commit();
       return NextResponse.json({ ok: true });
     }
-    const { id, imageUrl, order } = body;
+    const { id, imageUrl, order, objectPosition } = body;
     if (!id) {
       return NextResponse.json({ error: 'id or updates array required' }, { status: 400 });
     }
     const updateData: Record<string, unknown> = {};
     if (imageUrl !== undefined) updateData.imageUrl = String(imageUrl);
     if (order !== undefined) updateData.order = Number(order) || 0;
+    if (objectPosition !== undefined) updateData.objectPosition = String(objectPosition);
     await adminDb.collection('hero_slides').doc(id).update(updateData);
     return NextResponse.json({ ok: true });
   } catch (err) {
