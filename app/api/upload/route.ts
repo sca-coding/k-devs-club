@@ -23,51 +23,69 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // 1. Preserve original image separately in Cloudinary
+    // 1. Preserve original image in kiitreg/originals/
     const originalResult = await new Promise<any>((resolve, reject) => {
       cloudinary.uploader
-        .upload_stream({ folder: 'kiitreg/originals' }, (error, result) => {
+        .upload_stream({ folder: 'kiitreg/originals', quality: 100 }, (error, result) => {
           if (error) reject(error);
           else resolve(result);
         })
         .end(buffer);
     });
 
-    const originalUrl: string = originalResult.secure_url;
+    const originalImageUrl: string = originalResult.secure_url;
+    const thumbnailUrl = cloudinary.url(originalResult.public_id, {
+      folder: 'kiitreg/thumbnails',
+      width: 480,
+      crop: 'limit',
+      quality: 'auto:good',
+      fetch_format: 'auto',
+      secure: true,
+    });
 
-    // 2. Run genuine AI Super-Resolution + Face Restoration (Real-ESRGAN + GFPGAN)
-    const aiResult = await runAiPhotoEnhancement(originalUrl, {
+    // 2. Run Zero-Budget AI Super-Resolution + Face Restoration
+    const aiResult = await runAiPhotoEnhancement(originalImageUrl, {
       scale,
       faceEnhance: true,
     });
 
-    // 3. Permanently store the enhanced output in Cloudinary at maximum quality
-    let finalResult: any;
-    if (aiResult.aiApplied) {
-      finalResult = await cloudinary.uploader.upload(aiResult.enhancedImageUrl, {
+    let enhancedImageUrl = originalImageUrl;
+    let enhancedWidth = originalResult.width;
+    let enhancedHeight = originalResult.height;
+    let enhancedFormat = originalResult.format;
+    let enhancedCloudinaryPublicId = originalResult.public_id;
+
+    // 3. Only store in kiitreg/enhanced/ when genuine AI enhancement succeeded
+    if (aiResult.status === 'enhanced' && aiResult.enhancedImageUrl) {
+      const enhancedUpload = await cloudinary.uploader.upload(aiResult.enhancedImageUrl, {
         folder: 'kiitreg/enhanced',
         quality: 100,
       });
-    } else {
-      // Graceful server-side fallback enhancement when REPLICATE_API_TOKEN is not configured
-      finalResult = await cloudinary.uploader.upload(originalUrl, {
-        folder: 'kiitreg/enhanced',
-        transformation: [
-          { effect: 'improve' },
-          { effect: 'sharpen:100' },
-          { quality: 100, fetch_format: 'auto' },
-        ],
-      });
+      enhancedImageUrl = enhancedUpload.secure_url;
+      enhancedWidth = enhancedUpload.width;
+      enhancedHeight = enhancedUpload.height;
+      enhancedFormat = enhancedUpload.format;
+      enhancedCloudinaryPublicId = enhancedUpload.public_id;
     }
 
     return NextResponse.json({
-      url: finalResult.secure_url,
-      originalUrl,
-      aiApplied: aiResult.aiApplied,
-      modelUsed: aiResult.modelUsed,
-      width: finalResult.width,
-      height: finalResult.height,
-      format: finalResult.format,
+      url: enhancedImageUrl,
+      originalImageUrl,
+      enhancedImageUrl,
+      thumbnailUrl,
+      originalWidth: originalResult.width,
+      originalHeight: originalResult.height,
+      enhancedWidth,
+      enhancedHeight,
+      originalFormat: originalResult.format,
+      enhancedFormat,
+      enhancementStatus: aiResult.status,
+      enhancementModel: aiResult.modelUsed,
+      enhancementScale: scale,
+      enhancementTimestamp: new Date().toISOString(),
+      cloudinaryPublicId: originalResult.public_id,
+      enhancedCloudinaryPublicId,
+      aiApplied: aiResult.status === 'enhanced',
     });
   } catch (error) {
     console.error('Upload & enhancement error:', error);

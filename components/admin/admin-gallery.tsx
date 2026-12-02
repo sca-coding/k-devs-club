@@ -16,6 +16,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { auth } from '@/lib/firebase';
 import { AdminHeroSlides } from './admin-hero-slides';
 
 const DEFAULT_CATEGORIES = ['Event', 'Certification', 'Designation'];
@@ -67,8 +68,61 @@ export function AdminGallery() {
     }
   }
 
+  // AI Migration stats state
+  const [migStats, setMigStats] = useState<{
+    total: number;
+    enhanced: number;
+    pending: number;
+    processing: number;
+    failed: number;
+  } | null>(null);
+  const [migrating, setMigrating] = useState(false);
+
+  async function loadMigrationStats() {
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) return;
+      const res = await fetch('/api/admin/enhance-migrate', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        setMigStats(await res.json());
+      }
+    } catch {
+      // ignore
+    }
+  }
+
+  async function runMigrationBatch(retryFailed = false) {
+    setMigrating(true);
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      if (!token) throw new Error('Not authenticated');
+      const res = await fetch('/api/admin/enhance-migrate', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ retryFailed, limit: 3 }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Migration failed');
+      toast.success(
+        `Processed ${data.processedCount}: ${data.enhancedCount} enhanced, ${data.failedCount} pending/failed`
+      );
+      await loadMigrationStats();
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Migration failed');
+    } finally {
+      setMigrating(false);
+    }
+  }
+
   useEffect(() => {
     load();
+    loadMigrationStats();
   }, []);
 
   function handleAddCategory() {
@@ -265,6 +319,50 @@ export function AdminGallery() {
 
   return (
     <div className="space-y-8">
+      {/* AI Enhancement & Existing Photos Migration Status */}
+      {migStats && (
+        <div className="glass-card p-4 sm:p-5 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="font-bold text-white">AI Enhancement Status:</span>
+            <span className="px-2.5 py-1 rounded-full bg-white/5 text-gray-300">
+              Total: <strong>{migStats.total}</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
+              Enhanced: <strong>{migStats.enhanced}</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400">
+              Pending: <strong>{migStats.pending}</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded-full bg-red-500/15 text-red-400">
+              Failed: <strong>{migStats.failed}</strong>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {migStats.pending > 0 && (
+              <button
+                type="button"
+                onClick={() => runMigrationBatch(false)}
+                disabled={migrating}
+                className="btn-primary py-1.5 px-3 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                {migrating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                Enhance Pending (Batch)
+              </button>
+            )}
+            {migStats.failed > 0 && (
+              <button
+                type="button"
+                onClick={() => runMigrationBatch(true)}
+                disabled={migrating}
+                className="py-1.5 px-3 rounded-lg bg-red-500/20 text-red-300 text-xs font-semibold cursor-pointer"
+              >
+                Retry Failed
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Separate Landing Page Hero Slides Section (Laptop & Mobile) */}
       <AdminHeroSlides />
 
