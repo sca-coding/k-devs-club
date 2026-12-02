@@ -93,7 +93,7 @@ export function AdminGallery() {
     }
   }
 
-  async function runMigrationBatch(retryFailed = false) {
+  async function runMigrationBatch(retryFailed = false, forceAll = false) {
     setMigrating(true);
     let totalEnhanced = 0;
     try {
@@ -108,7 +108,7 @@ export function AdminGallery() {
             Authorization: `Bearer ${token}`,
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ retryFailed, limit: 5 }),
+          body: JSON.stringify({ retryFailed, forceAll, limit: 5 }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Migration failed');
@@ -358,13 +358,22 @@ export function AdminGallery() {
             {migStats.failed > 0 && (
               <button
                 type="button"
-                onClick={() => runMigrationBatch(true)}
+                onClick={() => runMigrationBatch(true, false)}
                 disabled={migrating}
                 className="py-1.5 px-3 rounded-lg bg-red-500/20 text-red-300 text-xs font-semibold cursor-pointer"
               >
                 Retry Failed
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => runMigrationBatch(true, true)}
+              disabled={migrating}
+              className="py-1.5 px-3 rounded-lg bg-[#00f2fe]/15 text-[#00f2fe] border border-[#00f2fe]/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+            >
+              {migrating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              Upgrade All Existing (4x/8K)
+            </button>
           </div>
         </div>
       )}

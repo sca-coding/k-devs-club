@@ -71,6 +71,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => ({}));
   const retryFailed = Boolean(body.retryFailed);
+  const forceAll = Boolean(body.forceAll);
   const batchLimit = Math.min(Number(body.limit) || 5, 10);
 
   const candidates: Array<{
@@ -88,8 +89,13 @@ export async function POST(req: NextRequest) {
       if (!url || typeof url !== 'string' || !url.includes('cloudinary.com')) continue;
 
       const status = data.enhancementStatus;
-      if (status === 'enhanced' || status === 'processing') continue;
-      if (!retryFailed && status === 'failed') continue;
+      const model = String(data.enhancementModel || '');
+      if (forceAll) {
+        if (model.startsWith('real-esrgan')) continue;
+      } else {
+        if (status === 'enhanced' || status === 'processing') continue;
+        if (!retryFailed && status === 'failed') continue;
+      }
 
       candidates.push({
         collection: col.name,
