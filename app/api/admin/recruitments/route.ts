@@ -245,6 +245,7 @@ export async function POST(req: NextRequest) {
         deadline,
         isOpen,
         closedNotice,
+        recruitmentSubtitle,
         positions,
         departments,
         whatsappGroupUrl,
@@ -259,6 +260,9 @@ export async function POST(req: NextRequest) {
         deadline: deadline || '2026-12-04T23:59:59+05:30',
         isOpen: isOpen ?? true,
         closedNotice: closedNotice || '',
+        recruitmentSubtitle:
+          recruitmentSubtitle ??
+          'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
         positions: positions || [
           'President',
           'Vice President',

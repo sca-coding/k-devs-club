@@ -319,50 +319,6 @@ export function AdminGallery() {
 
   return (
     <div className="space-y-8">
-      {/* AI Enhancement & Existing Photos Migration Status */}
-      {migStats && (
-        <div className="glass-card p-4 sm:p-5 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="font-bold text-white">AI Enhancement Status:</span>
-            <span className="px-2.5 py-1 rounded-full bg-white/5 text-gray-300">
-              Total: <strong>{migStats.total}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400">
-              Enhanced: <strong>{migStats.enhanced}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400">
-              Pending: <strong>{migStats.pending}</strong>
-            </span>
-            <span className="px-2.5 py-1 rounded-full bg-red-500/15 text-red-400">
-              Failed: <strong>{migStats.failed}</strong>
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {migStats.pending > 0 && (
-              <button
-                type="button"
-                onClick={() => runMigrationBatch(false)}
-                disabled={migrating}
-                className="btn-primary py-1.5 px-3 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-              >
-                {migrating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                Enhance Pending (Batch)
-              </button>
-            )}
-            {migStats.failed > 0 && (
-              <button
-                type="button"
-                onClick={() => runMigrationBatch(true)}
-                disabled={migrating}
-                className="py-1.5 px-3 rounded-lg bg-red-500/20 text-red-300 text-xs font-semibold cursor-pointer"
-              >
-                Retry Failed
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Separate Landing Page Hero Slides Section (Laptop & Mobile) */}
       <AdminHeroSlides />
 
