@@ -105,7 +105,7 @@ export function Hero() {
             <Terminal className="w-4 h-4" />
             <span>Est. 2026 • Official Tech Community</span>
           </div>
-          <h1 className="hero-title">From cursor to <span>creator.</span></h1>
+          {/* <h1 className="hero-title">From cursor to <span>creator.</span></h1> */}
           {/* <p className="hero-description">
             We don&apos;t just teach syntax; we build builders. Join a community of
             problem-solvers bridging the gap between writing your first line of code and
@@ -114,12 +114,7 @@ export function Hero() {
           <div className="hero-buttons">
             <a href="#registration" className="btn btn-primary">Compile Your Future</a>
             <a href="#workshops" className="btn btn-secondary">Explore Events -&gt;</a>
-          </div> */
-
-            <div className="badge">
-              <Terminal className="w-4 h-4" />
-              <span><h1 className="hero-title">From cursor to <span>creator.</span></h1></span>
-            </div>}
+          </div> */}
         </div>
       </div>
 
