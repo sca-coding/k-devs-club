@@ -2,19 +2,30 @@
 
 import { useEffect, useState } from 'react';
 import { Terminal } from 'lucide-react';
-import type { GalleryItem } from '@/lib/types';
+
+interface HeroSlide {
+  id: string;
+  imageUrl: string;
+  device: 'desktop' | 'mobile';
+  order: number;
+}
 
 export function Hero() {
-  const [slides, setSlides] = useState<GalleryItem[]>([]);
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [desktopSlides, setDesktopSlides] = useState<HeroSlide[]>([]);
+  const [mobileSlides, setMobileSlides] = useState<HeroSlide[]>([]);
+  const [desktopIdx, setDesktopIdx] = useState(0);
+  const [mobileIdx, setMobileIdx] = useState(0);
 
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/gallery');
+        const res = await fetch('/api/hero-slides');
         const data = await res.json();
         if (Array.isArray(data.items)) {
-          setSlides(data.items);
+          const desktop = data.items.filter((s: HeroSlide) => s.device === 'desktop');
+          const mobile = data.items.filter((s: HeroSlide) => s.device === 'mobile');
+          setDesktopSlides(desktop.length > 0 ? desktop : mobile);
+          setMobileSlides(mobile.length > 0 ? mobile : desktop);
         }
       } catch (err) {
         console.error('Failed to load hero slides:', err);
@@ -23,33 +34,65 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (desktopSlides.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrentIndex((prev) => (prev + 1) % slides.length);
+      setDesktopIdx((prev) => (prev + 1) % desktopSlides.length);
     }, 4000);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [desktopSlides.length]);
+
+  useEffect(() => {
+    if (mobileSlides.length <= 1) return;
+    const timer = setInterval(() => {
+      setMobileIdx((prev) => (prev + 1) % mobileSlides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [mobileSlides.length]);
 
   return (
     <section id="home" className="hero relative overflow-hidden min-h-screen flex items-center justify-center">
-      {/* Background Photo Slideshow: Uploaded Gallery Photos sliding one-by-one on Mobile & Laptop */}
+      {/* Background Photo Slideshow: Separate Laptop & Mobile Slides */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none bg-[#0b0f19]">
-        {slides.length > 0 ? (
-          slides.map((slide, idx) => (
-            <img
-              key={slide.id}
-              src={slide.imageUrl}
-              alt={slide.title}
-              className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
-                idx === currentIndex
-                  ? 'opacity-100 scale-100 translate-x-0'
-                  : 'opacity-0 scale-105 translate-x-4'
-              }`}
-            />
-          ))
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0b0f19] via-[#0f172a] to-[#0b0f19]" />
-        )}
+        {/* Laptop / Desktop Slides */}
+        <div className="hidden md:block absolute inset-0">
+          {desktopSlides.length > 0 ? (
+            desktopSlides.map((slide, idx) => (
+              <img
+                key={slide.id}
+                src={slide.imageUrl}
+                alt=""
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+                  idx === desktopIdx
+                    ? 'opacity-100 scale-100 translate-x-0'
+                    : 'opacity-0 scale-105 translate-x-4'
+                }`}
+              />
+            ))
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0b0f19] via-[#0f172a] to-[#0b0f19]" />
+          )}
+        </div>
+
+        {/* Mobile Slides */}
+        <div className="block md:hidden absolute inset-0">
+          {mobileSlides.length > 0 ? (
+            mobileSlides.map((slide, idx) => (
+              <img
+                key={slide.id}
+                src={slide.imageUrl}
+                alt=""
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+                  idx === mobileIdx
+                    ? 'opacity-100 scale-100 translate-x-0'
+                    : 'opacity-0 scale-105 translate-x-4'
+                }`}
+              />
+            ))
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-[#0b0f19] via-[#0f172a] to-[#0b0f19]" />
+          )}
+        </div>
+
         {/* Subtle dark tint so foreground text and transparent code window stay crisp */}
         <div className="absolute inset-0 bg-[#0b0f19]/45 pointer-events-none" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0b0f19]/50 via-transparent to-[#0b0f19]/80 pointer-events-none" />

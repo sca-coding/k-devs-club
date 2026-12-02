@@ -15,6 +15,7 @@ import {
   Check,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { AdminHeroSlides } from './admin-hero-slides';
 
 const DEFAULT_CATEGORIES = ['Event', 'Certification', 'Designation'];
 
@@ -238,6 +239,9 @@ export function AdminGallery() {
 
   return (
     <div className="space-y-8">
+      {/* Separate Landing Page Hero Slides Section (Laptop & Mobile) */}
+      <AdminHeroSlides />
+
       {/* Upload Section */}
       <div className="glass-card p-6 rounded-2xl border border-white/10 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">

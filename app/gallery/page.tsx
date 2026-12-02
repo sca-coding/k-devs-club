@@ -14,6 +14,12 @@ export default function GalleryPage() {
   const [previewItem, setPreviewItem] = useState<GalleryItem | null>(null);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get('category');
+    if (catParam) {
+      setActiveCategory(catParam);
+    }
+
     (async () => {
       try {
         const res = await fetch('/api/gallery');
@@ -88,22 +94,17 @@ export default function GalleryPage() {
               <div
                 key={item.id}
                 onClick={() => setPreviewItem(item)}
-                className="glass-card group rounded-2xl overflow-hidden border border-white/10 hover:border-[#00f2fe]/50 transition-all duration-300 cursor-pointer flex flex-col"
+                className="glass-card group rounded-2xl overflow-hidden border border-white/10 hover:border-[#00f2fe]/50 transition-all duration-300 cursor-pointer block"
               >
                 <div className="relative h-40 sm:h-52 w-full overflow-hidden bg-black/40">
                   <img
                     src={item.imageUrl}
-                    alt={item.title}
+                    alt={item.category}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/75 backdrop-blur-md text-[10px] font-bold text-[#00f2fe] border border-[#00f2fe]/30">
                     {item.category}
                   </span>
-                </div>
-                <div className="p-3">
-                  <h3 className="text-xs sm:text-sm font-semibold text-white truncate">
-                    {item.title}
-                  </h3>
                 </div>
               </div>
             ))}
@@ -130,11 +131,10 @@ export default function GalleryPage() {
             </button>
             <img
               src={previewItem.imageUrl}
-              alt={previewItem.title}
-              className="w-full max-h-[75vh] object-contain bg-black"
+              alt={previewItem.category}
+              className="w-full max-h-[80vh] object-contain bg-black"
             />
-            <div className="p-4 flex items-center justify-between bg-[#0b0f19]/90 border-t border-white/10">
-              <h3 className="text-base font-bold text-white">{previewItem.title}</h3>
+            <div className="p-3 flex items-center justify-end bg-[#0b0f19]/90 border-t border-white/10">
               <span className="px-3 py-1 rounded-full bg-[#00f2fe]/15 text-[#00f2fe] text-xs font-bold border border-[#00f2fe]/30">
                 {previewItem.category}
               </span>
