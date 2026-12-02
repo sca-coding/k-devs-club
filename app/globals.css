@@ -49,6 +49,11 @@
     overflow-x: hidden;
     scroll-behavior: smooth;
   }
+  img, video {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
   body {
     @apply bg-background text-foreground;
     font-family: 'Space Grotesk', sans-serif;

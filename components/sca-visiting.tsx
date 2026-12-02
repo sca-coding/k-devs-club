@@ -16,6 +16,8 @@ export function ScaVisiting() {
           loop
           muted
           playsInline
+          controlsList="nodownload"
+          disablePictureInPicture
           className="w-full h-full object-cover"
         >
           <source src="/hero-bg.mp4" type="video/mp4" />

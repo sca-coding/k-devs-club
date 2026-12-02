@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Space_Grotesk } from 'next/font/google';
 import { Toaster } from 'sonner';
+import { MediaProtection } from '@/components/media-protection';
 
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], weight: ['300', '400', '500', '600', '700'] });
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-main text-white antialiased">
         {children}
+        <MediaProtection />
         <Toaster theme="dark" position="bottom-right" richColors />
       </body>
     </html>
