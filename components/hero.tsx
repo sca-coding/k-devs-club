@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { Terminal } from 'lucide-react';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { GalleryItem } from '@/lib/types';
 
 export function Hero() {
@@ -13,13 +11,11 @@ export function Hero() {
   useEffect(() => {
     (async () => {
       try {
-        const q = query(collection(db, 'gallery'), orderBy('order', 'asc'));
-        const snap = await getDocs(q);
-        const list: GalleryItem[] = [];
-        snap.forEach((d) => {
-          list.push({ id: d.id, ...d.data() } as GalleryItem);
-        });
-        setSlides(list);
+        const res = await fetch('/api/gallery');
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          setSlides(data.items);
+        }
       } catch (err) {
         console.error('Failed to load hero slides:', err);
       }

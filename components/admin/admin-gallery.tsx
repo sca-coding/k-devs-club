@@ -1,18 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import {
-  collection,
-  getDocs,
-  doc,
-  setDoc,
-  updateDoc,
-  deleteDoc,
-  writeBatch,
-  query,
-  orderBy,
-} from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { GalleryItem } from '@/lib/types';
 import {
   Plus,
@@ -65,13 +53,10 @@ export function AdminGallery() {
   async function load() {
     setLoading(true);
     try {
-      const q = query(collection(db, 'gallery'), orderBy('order', 'asc'));
-      const snap = await getDocs(q);
-      const list: GalleryItem[] = [];
-      snap.forEach((d) => {
-        list.push({ id: d.id, ...d.data() } as GalleryItem);
-      });
-      setItems(list);
+      const res = await fetch('/api/gallery');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load');
+      setItems(Array.isArray(data.items) ? data.items : []);
     } catch (err) {
       console.error('Failed to load gallery:', err);
       toast.error('Failed to load gallery items');
@@ -153,15 +138,19 @@ export function AdminGallery() {
           throw new Error(data.error || `Failed to upload ${staged.file.name}`);
         }
 
-        const newRef = doc(collection(db, 'gallery'));
-        const newItem: Omit<GalleryItem, 'id'> = {
-          title: staged.title.trim() || `${selectedCategory} Photo`,
-          category: selectedCategory,
-          imageUrl: data.url,
-          order: maxOrder + i + 1,
-          createdAt: new Date().toISOString(),
-        };
-        await setDoc(newRef, newItem);
+        const saveRes = await fetch('/api/gallery', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: staged.title.trim() || `${selectedCategory} Photo`,
+            category: selectedCategory,
+            imageUrl: data.url,
+            order: maxOrder + i + 1,
+          }),
+        });
+        if (!saveRes.ok) {
+          throw new Error(`Failed to save ${staged.file.name}`);
+        }
         URL.revokeObjectURL(staged.previewUrl);
         uploadedCount++;
       }
@@ -185,12 +174,19 @@ export function AdminGallery() {
     const swapItem = filtered[targetIdx];
 
     try {
-      const batch = writeBatch(db);
       const orderA = currentItem.order ?? index;
       const orderB = swapItem.order ?? targetIdx;
-      batch.update(doc(db, 'gallery', currentItem.id), { order: orderB === orderA ? targetIdx : orderB });
-      batch.update(doc(db, 'gallery', swapItem.id), { order: orderB === orderA ? index : orderA });
-      await batch.commit();
+      const res = await fetch('/api/gallery', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          updates: [
+            { id: currentItem.id, order: orderB === orderA ? targetIdx : orderB },
+            { id: swapItem.id, order: orderB === orderA ? index : orderA },
+          ],
+        }),
+      });
+      if (!res.ok) throw new Error('Failed to reorder');
       toast.success('Order updated');
       await load();
     } catch {
@@ -202,11 +198,17 @@ export function AdminGallery() {
     if (!editingItem) return;
     setSavingEdit(true);
     try {
-      await updateDoc(doc(db, 'gallery', editingItem.id), {
-        title: editingItem.title.trim() || 'Untitled',
-        category: editingItem.category,
-        order: Number(editingItem.order) || 0,
+      const res = await fetch('/api/gallery', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: editingItem.id,
+          title: editingItem.title.trim() || 'Untitled',
+          category: editingItem.category,
+          order: Number(editingItem.order) || 0,
+        }),
       });
+      if (!res.ok) throw new Error('Failed to update');
       toast.success('Gallery item updated');
       setEditingItem(null);
       await load();
@@ -220,7 +222,8 @@ export function AdminGallery() {
   async function deleteItem(id: string) {
     if (!confirm('Delete this photo from gallery?')) return;
     try {
-      await deleteDoc(doc(db, 'gallery', id));
+      const res = await fetch(`/api/gallery?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Failed to delete');
       toast.success('Photo deleted');
       setItems((prev) => prev.filter((i) => i.id !== id));
     } catch {

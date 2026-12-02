@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { collection, getDocs, query, orderBy } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
 import type { GalleryItem } from '@/lib/types';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
@@ -18,13 +16,11 @@ export default function GalleryPage() {
   useEffect(() => {
     (async () => {
       try {
-        const q = query(collection(db, 'gallery'), orderBy('order', 'asc'));
-        const snap = await getDocs(q);
-        const list: GalleryItem[] = [];
-        snap.forEach((d) => {
-          list.push({ id: d.id, ...d.data() } as GalleryItem);
-        });
-        setItems(list);
+        const res = await fetch('/api/gallery');
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          setItems(data.items);
+        }
       } catch (err) {
         console.error('Failed to load gallery:', err);
       } finally {
