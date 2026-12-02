@@ -63,11 +63,10 @@ export function Hero() {
                 src={slide.imageUrl}
                 alt=""
                 style={{ objectPosition: slide.objectPosition || '50% 50%' }}
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
-                  idx === desktopIdx
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${idx === desktopIdx
                     ? 'opacity-100 scale-100 translate-x-0'
                     : 'opacity-0 scale-105 translate-x-4'
-                }`}
+                  }`}
               />
             ))
           ) : (
@@ -84,11 +83,10 @@ export function Hero() {
                 src={slide.imageUrl}
                 alt=""
                 style={{ objectPosition: slide.objectPosition || '50% 50%' }}
-                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
-                  idx === mobileIdx
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${idx === mobileIdx
                     ? 'opacity-100 scale-100 translate-x-0'
                     : 'opacity-0 scale-105 translate-x-4'
-                }`}
+                  }`}
               />
             ))
           ) : (
@@ -108,7 +106,7 @@ export function Hero() {
             <span>Est. 2026 • Official Tech Community</span>
           </div>
           <h1 className="hero-title">From cursor to <span>creator.</span></h1>
-          <p className="hero-description">
+          {/* <p className="hero-description">
             We don&apos;t just teach syntax; we build builders. Join a community of
             problem-solvers bridging the gap between writing your first line of code and
             architecting real-world solutions.
@@ -116,7 +114,7 @@ export function Hero() {
           <div className="hero-buttons">
             <a href="#registration" className="btn btn-primary">Compile Your Future</a>
             <a href="#workshops" className="btn btn-secondary">Explore Events -&gt;</a>
-          </div>
+          </div> */}
         </div>
       </div>
 
