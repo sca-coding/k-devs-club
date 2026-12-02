@@ -48,7 +48,15 @@ export async function PATCH(req: NextRequest) {
       await batch.commit();
       return NextResponse.json({ ok: true });
     }
-    return NextResponse.json({ error: 'updates array required' }, { status: 400 });
+    const { id, imageUrl, order } = body;
+    if (!id) {
+      return NextResponse.json({ error: 'id or updates array required' }, { status: 400 });
+    }
+    const updateData: Record<string, unknown> = {};
+    if (imageUrl !== undefined) updateData.imageUrl = String(imageUrl);
+    if (order !== undefined) updateData.order = Number(order) || 0;
+    await adminDb.collection('hero_slides').doc(id).update(updateData);
+    return NextResponse.json({ ok: true });
   } catch (err) {
     console.error('PATCH /api/hero-slides error:', err);
     return NextResponse.json({ error: 'Failed to reorder hero slides' }, { status: 500 });

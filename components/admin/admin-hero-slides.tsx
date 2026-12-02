@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Monitor, Smartphone, Upload, Trash2, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { Monitor, Smartphone, Upload, Trash2, ArrowLeft, ArrowRight, Loader2, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface HeroSlide {
@@ -99,6 +99,31 @@ export function AdminHeroSlides() {
       await loadSlides();
     } catch {
       toast.error('Failed to reorder slides');
+    }
+  }
+
+  async function replaceSlide(id: string, file: File) {
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
+      const upData = await upRes.json();
+      if (!upRes.ok || !upData.url) {
+        throw new Error(upData.error || 'Upload failed');
+      }
+      const patchRes = await fetch('/api/hero-slides', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, imageUrl: upData.url }),
+      });
+      if (!patchRes.ok) throw new Error('Failed to replace slide');
+      toast.success('Photo exchanged! Old photo removed.');
+      await loadSlides();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Exchange failed');
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -216,6 +241,19 @@ export function AdminHeroSlides() {
                 >
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
+                <label
+                  className="p-1.5 rounded bg-white/5 hover:bg-[#00f2fe]/20 text-[#00f2fe] cursor-pointer"
+                  title="Exchange / Replace Photo"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploading}
+                    onChange={(e) => e.target.files?.[0] && replaceSlide(slide.id, e.target.files[0])}
+                    className="hidden"
+                  />
+                </label>
                 <button
                   type="button"
                   onClick={() => deleteSlide(slide.id)}

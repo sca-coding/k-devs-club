@@ -24,8 +24,8 @@ export function Hero() {
         if (Array.isArray(data.items)) {
           const desktop = data.items.filter((s: HeroSlide) => s.device === 'desktop');
           const mobile = data.items.filter((s: HeroSlide) => s.device === 'mobile');
-          setDesktopSlides(desktop.length > 0 ? desktop : mobile);
-          setMobileSlides(mobile.length > 0 ? mobile : desktop);
+          setDesktopSlides(desktop);
+          setMobileSlides(mobile);
         }
       } catch (err) {
         console.error('Failed to load hero slides:', err);
@@ -115,7 +115,7 @@ export function Hero() {
             <a href="#workshops" className="btn btn-secondary">Explore Events -&gt;</a>
           </div>
         </div>
-        <div className="hero-visual">
+        <div className="hero-visual mt-12 md:mt-0 md:absolute md:bottom-6 md:right-6 md:w-[370px] z-20">
           <div className="code-window">
             <div className="window-header">
               <span className="dot red"></span>

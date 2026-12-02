@@ -13,6 +13,7 @@ import {
   X,
   Upload,
   Check,
+  RefreshCw,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminHeroSlides } from './admin-hero-slides';
@@ -217,6 +218,31 @@ export function AdminGallery() {
       toast.error('Failed to update item');
     } finally {
       setSavingEdit(false);
+    }
+  }
+
+  async function replaceGalleryPhoto(id: string, file: File) {
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
+      const upData = await upRes.json();
+      if (!upRes.ok || !upData.url) {
+        throw new Error(upData.error || 'Upload failed');
+      }
+      const patchRes = await fetch('/api/gallery', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, imageUrl: upData.url }),
+      });
+      if (!patchRes.ok) throw new Error('Failed to replace photo');
+      toast.success('Photo exchanged! Old photo removed.');
+      await load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Exchange failed');
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -495,6 +521,19 @@ export function AdminGallery() {
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
+                    <label
+                      className="p-1.5 rounded bg-white/5 hover:bg-emerald-500/20 text-emerald-400 cursor-pointer"
+                      title="Exchange / Replace Photo"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploading}
+                        onChange={(e) => e.target.files?.[0] && replaceGalleryPhoto(item.id, e.target.files[0])}
+                        className="hidden"
+                      />
+                    </label>
                     <button
                       onClick={() => setEditingItem(item)}
                       className="p-1.5 rounded bg-white/5 hover:bg-[#00f2fe]/20 text-[#00f2fe] cursor-pointer"

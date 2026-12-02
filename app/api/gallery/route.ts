@@ -52,7 +52,7 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const { id, title, category, order } = body;
+    const { id, title, category, order, imageUrl } = body;
     if (!id) {
       return NextResponse.json({ error: 'id is required' }, { status: 400 });
     }
@@ -60,6 +60,7 @@ export async function PATCH(req: NextRequest) {
     if (title !== undefined) updateData.title = String(title).trim() || 'Untitled';
     if (category !== undefined) updateData.category = String(category).trim();
     if (order !== undefined) updateData.order = Number(order) || 0;
+    if (imageUrl !== undefined) updateData.imageUrl = String(imageUrl);
 
     await adminDb.collection('gallery').doc(id).update(updateData);
     return NextResponse.json({ ok: true });
