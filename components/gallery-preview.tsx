@@ -12,10 +12,13 @@ export function GalleryPreview() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/gallery?limit=4');
+        const res = await fetch('/api/gallery', { cache: 'no-store' });
         const data = await res.json();
         if (Array.isArray(data.items)) {
-          setItems(data.items);
+          const all: GalleryItem[] = data.items;
+          const events = all.filter((i) => i.category?.toLowerCase() === 'event');
+          const others = all.filter((i) => i.category?.toLowerCase() !== 'event');
+          setItems([...events, ...others].slice(0, 4));
         }
       } catch (err) {
         console.error('Failed to load gallery preview:', err);
