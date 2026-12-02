@@ -51,7 +51,7 @@ export function Hero() {
   }, [mobileSlides.length]);
 
   return (
-    <section id="home" className="hero relative overflow-hidden min-h-screen flex items-start pt-20 sm:pt-24">
+    <section id="home" className="hero relative overflow-hidden min-h-screen flex !items-start !pt-20 sm:!pt-24 !pb-10">
       {/* Background Photo Slideshow: Separate Laptop & Mobile Slides */}
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none bg-[#0b0f19]">
         {/* Laptop / Desktop Slides */}
