@@ -4,18 +4,19 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
-import { Loader2, LogOut, CalendarDays, Users, UserCircle, Award } from 'lucide-react';
+import { Loader2, LogOut, CalendarDays, Users, UserCircle, Award, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminWorkshops } from '@/components/admin/admin-workshops';
 import { AdminContributors } from '@/components/admin/admin-contributors';
 import { AdminQuizzes } from '@/components/admin/admin-quizzes';
 import { AdminRecruitments } from '@/components/admin/admin-recruitments';
+import { AdminGallery } from '@/components/admin/admin-gallery';
 import { UserPlus } from 'lucide-react';
 
 export default function AdminDashboard() {
   const router = useRouter();
   const [checking, setChecking] = useState(true);
-  const [tab, setTab] = useState<'workshops' | 'contributors' | 'quizzes' | 'recruitments'>('recruitments');
+  const [tab, setTab] = useState<'workshops' | 'contributors' | 'quizzes' | 'recruitments' | 'gallery'>('recruitments');
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -94,6 +95,14 @@ export default function AdminDashboard() {
           >
             <Award className="w-4 h-4" /> Quizzes
           </button>
+          <button
+            onClick={() => setTab('gallery')}
+            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition-all ${
+              tab === 'gallery' ? 'bg-[#00f2fe]/15 accent-text' : 'text-muted-custom hover:text-white hover:bg-white/5'
+            }`}
+          >
+            <ImageIcon className="w-4 h-4" /> Gallery
+          </button>
         </div>
 
         {tab === 'recruitments' ? (
@@ -102,6 +111,8 @@ export default function AdminDashboard() {
           <AdminWorkshops />
         ) : tab === 'contributors' ? (
           <AdminContributors />
+        ) : tab === 'gallery' ? (
+          <AdminGallery />
         ) : (
           <AdminQuizzes />
         )}

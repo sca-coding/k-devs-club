@@ -7,6 +7,8 @@ import type { Workshop } from '@/lib/types';
 import { WorkshopCard } from '@/components/workshop-card';
 import { ContributorSection } from '@/components/contributor-section';
 import { Hero } from '@/components/hero';
+import { ScaVisiting } from '@/components/sca-visiting';
+import { GalleryPreview } from '@/components/gallery-preview';
 import { Navbar } from '@/components/navbar';
 import { Footer } from '@/components/footer';
 import { About } from '@/components/about';
@@ -151,8 +153,10 @@ export default function Home() {
     <>
       <Navbar />
       <Hero />
+      <ScaVisiting />
       <About />
       <Impact />
+      <GalleryPreview />
 
       {/* Dynamic Workshops Section */}
       <section id="workshops" className="container mx-auto px-4 sm:px-6 py-16 sm:py-20 max-w-6xl">

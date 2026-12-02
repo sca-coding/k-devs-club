@@ -49,3 +49,12 @@ export interface Contributor {
 
 export const DEPARTMENTS: Department[] = ['BCA', 'MCA', 'BSc', 'MSc', 'BTech', 'MTech'];
 
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: string;
+  imageUrl: string;
+  order: number;
+  createdAt: string;
+}
+

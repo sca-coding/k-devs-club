@@ -1,23 +1,62 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { Terminal } from 'lucide-react';
+import { collection, getDocs, query, orderBy } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
+import type { GalleryItem } from '@/lib/types';
 
 export function Hero() {
+  const [slides, setSlides] = useState<GalleryItem[]>([]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const q = query(collection(db, 'gallery'), orderBy('order', 'asc'));
+        const snap = await getDocs(q);
+        const list: GalleryItem[] = [];
+        snap.forEach((d) => {
+          list.push({ id: d.id, ...d.data() } as GalleryItem);
+        });
+        setSlides(list);
+      } catch (err) {
+        console.error('Failed to load hero slides:', err);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % slides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [slides.length]);
+
   return (
     <section id="home" className="hero relative overflow-hidden min-h-screen flex items-center justify-center">
-      {/* Background Video Player: 100% Full HD Native Video, Full Color Clarity & Sharpness */}
-      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 flex items-center justify-center select-none">
-        <video
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="w-full h-full object-cover pointer-events-none opacity-100"
-        >
-          <source src="/hero-bg.mp4" type="video/mp4" />
-        </video>
-        {/* Very light subtle dark tint only - zero blur, maximum video clarity */}
-        <div className="absolute inset-0 bg-[#0b0f19]/25 pointer-events-none" />
+      {/* Background Photo Slideshow: Uploaded Gallery Photos sliding one-by-one on Mobile & Laptop */}
+      <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0 select-none bg-[#0b0f19]">
+        {slides.length > 0 ? (
+          slides.map((slide, idx) => (
+            <img
+              key={slide.id}
+              src={slide.imageUrl}
+              alt={slide.title}
+              className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${
+                idx === currentIndex
+                  ? 'opacity-100 scale-100 translate-x-0'
+                  : 'opacity-0 scale-105 translate-x-4'
+              }`}
+            />
+          ))
+        ) : (
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0b0f19] via-[#0f172a] to-[#0b0f19]" />
+        )}
+        {/* Subtle dark tint so foreground text and transparent code window stay crisp */}
+        <div className="absolute inset-0 bg-[#0b0f19]/45 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0b0f19]/50 via-transparent to-[#0b0f19]/80 pointer-events-none" />
       </div>
 
       <div className="container hero-container relative z-10">
