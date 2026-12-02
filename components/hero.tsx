@@ -64,8 +64,8 @@ export function Hero() {
                 alt=""
                 style={{ objectPosition: slide.objectPosition || '50% 50%' }}
                 className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${idx === desktopIdx
-                    ? 'opacity-100 scale-100 translate-x-0'
-                    : 'opacity-0 scale-105 translate-x-4'
+                  ? 'opacity-100 scale-100 translate-x-0'
+                  : 'opacity-0 scale-105 translate-x-4'
                   }`}
               />
             ))
@@ -84,8 +84,8 @@ export function Hero() {
                 alt=""
                 style={{ objectPosition: slide.objectPosition || '50% 50%' }}
                 className={`absolute inset-0 w-full h-full object-cover transition-all duration-1000 ease-in-out ${idx === mobileIdx
-                    ? 'opacity-100 scale-100 translate-x-0'
-                    : 'opacity-0 scale-105 translate-x-4'
+                  ? 'opacity-100 scale-100 translate-x-0'
+                  : 'opacity-0 scale-105 translate-x-4'
                   }`}
               />
             ))
@@ -114,7 +114,12 @@ export function Hero() {
           <div className="hero-buttons">
             <a href="#registration" className="btn btn-primary">Compile Your Future</a>
             <a href="#workshops" className="btn btn-secondary">Explore Events -&gt;</a>
-          </div> */}
+          </div> */
+
+            <div className="badge">
+              <Terminal className="w-4 h-4" />
+              <span><h1 className="hero-title">From cursor to <span>creator.</span></h1></span>
+            </div>}
         </div>
       </div>
 
