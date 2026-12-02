@@ -32,8 +32,14 @@ export function CertificatesMarquee() {
     return null;
   }
 
-  // Duplicate list for seamless infinite horizontal loop
-  const loopCerts = certs.length > 0 ? [...certs, ...certs] : [];
+  // Ensure one half is always wide enough to fill any screen (>= 8 cards), then duplicate for seamless -50% loop
+  const halfList: GalleryItem[] = [];
+  if (certs.length > 0) {
+    while (halfList.length < 8) {
+      halfList.push(...certs);
+    }
+  }
+  const loopCerts = [...halfList, ...halfList];
 
   return (
     <section id="certificates" className="py-16 sm:py-20 overflow-hidden">
