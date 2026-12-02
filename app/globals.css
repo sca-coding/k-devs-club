@@ -54,9 +54,6 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
-  img {
-    image-rendering: -webkit-optimize-contrast;
-  }
   body {
     @apply bg-background text-foreground;
     font-family: 'Space Grotesk', sans-serif;
