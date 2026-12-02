@@ -72,6 +72,7 @@ export function AdminRecruitments() {
     deadline: '2026-12-04T23:59',
     isOpen: true,
     closedNotice: '',
+    recruitmentSubtitle: 'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
     whatsappGroupUrl: 'https://chat.whatsapp.com/Bnvd4ifr75eBoK4mDyGL4O?mode=gi_t',
     meetLink: 'https://meet.google.com/pwq-tnnk-hjc',
     meetTime: '2026-12-05T10:00',
@@ -122,6 +123,9 @@ export function AdminRecruitments() {
           deadline: formattedDate,
           isOpen: data.settings.isOpen ?? true,
           closedNotice: data.settings.closedNotice || '',
+          recruitmentSubtitle:
+            data.settings.recruitmentSubtitle ||
+            'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
           whatsappGroupUrl: data.settings.whatsappGroupUrl || '',
           meetLink: data.settings.meetLink || 'https://meet.google.com/pwq-tnnk-hjc',
           meetTime: formattedMeetTime,
@@ -166,6 +170,7 @@ export function AdminRecruitments() {
           deadline: new Date(settings.deadline).toISOString(),
           isOpen: settings.isOpen,
           closedNotice: settings.closedNotice,
+          recruitmentSubtitle: settings.recruitmentSubtitle,
           whatsappGroupUrl: settings.whatsappGroupUrl,
           meetLink: settings.meetLink,
           meetTime: new Date(settings.meetTime).toISOString(),
@@ -209,6 +214,7 @@ export function AdminRecruitments() {
           deadline: new Date(new Date().getFullYear(), 11, 4, 23, 59, 59).toISOString(),
           isOpen: true,
           closedNotice: '',
+    recruitmentSubtitle: 'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
           whatsappGroupUrl: settings.whatsappGroupUrl,
           positions: settings.positions,
           departments: settings.departments,
@@ -540,6 +546,19 @@ export function AdminRecruitments() {
                   </label>
                 </div>
               </div>
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold text-gray-300 block mb-1">
+                Recruitment Description / Positions Text (Supports line breaks &amp; bullet points)
+              </label>
+              <textarea
+                rows={3}
+                value={settings.recruitmentSubtitle}
+                onChange={(e) => setSettings({ ...settings, recruitmentSubtitle: e.target.value })}
+                placeholder="Decode Your Potential! Apply for: ..."
+                className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded-lg text-sm text-white focus:outline-none focus:border-[#00f2fe] resize-y"
+              />
             </div>
 
             <div>

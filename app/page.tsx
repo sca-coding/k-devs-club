@@ -34,10 +34,13 @@ export default function Home() {
     deadline: string;
     isOpen: boolean;
     closedNotice: string;
+    recruitmentSubtitle: string;
   }>({
     deadline: '2026-12-04T23:59:59+05:30',
     isOpen: true,
     closedNotice: '',
+    recruitmentSubtitle:
+      'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
   });
 
   useEffect(() => {
@@ -54,6 +57,9 @@ export default function Home() {
             deadline: data.deadline,
             isOpen: data.isOpen ?? true,
             closedNotice: data.closedNotice || '',
+            recruitmentSubtitle:
+              data.recruitmentSubtitle ||
+              'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
           });
         }
       } catch (err) {
@@ -246,8 +252,8 @@ export default function Home() {
                     <h4 className="text-base sm:text-2xl font-black text-white mb-1.5 sm:mb-2 tracking-tight">
                       KIIT Coding Club Recruitment 2027
                     </h4>
-                    <p className="text-[11px] sm:text-xs text-gray-300 mb-3 sm:mb-4 max-w-md mx-auto leading-relaxed">
-                      Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media &amp; Web Developer.
+                    <p className="text-[11px] sm:text-xs text-gray-300 mb-3 sm:mb-4 max-w-md mx-auto leading-relaxed whitespace-pre-line">
+                      {recruitmentSettings.recruitmentSubtitle}
                     </p>
 
                     {/* Recruitment Countdown Timer Box */}
@@ -287,10 +293,6 @@ export default function Home() {
                       <span>Fill Recruitment Form 2027</span>
                       <i className="fas fa-arrow-right text-xs sm:text-base"></i>
                     </button>
-                    <p className="text-[10px] sm:text-[11px] text-gray-400 mt-2 sm:mt-2.5 flex items-center justify-center gap-1">
-                      <i className="fas fa-info-circle text-[#00f2fe]"></i>
-                      Official KIIT Email ID (@kiit.ac.in) • Closes 4 Dec 11:59 PM
-                    </p>
                   </div>
                 ) : (
                   /* CLOSED STATE - Appears ONLY when deadline has passed (e.g. 5 Dec onwards) */
