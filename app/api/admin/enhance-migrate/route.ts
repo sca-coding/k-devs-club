@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
 
   const body = await req.json().catch(() => ({}));
   const retryFailed = Boolean(body.retryFailed);
-  const batchLimit = Math.min(Number(body.limit) || 3, 5);
+  const batchLimit = Math.min(Number(body.limit) || 5, 10);
 
   const candidates: Array<{
     collection: string;

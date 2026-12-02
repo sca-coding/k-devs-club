@@ -95,23 +95,29 @@ export function AdminGallery() {
 
   async function runMigrationBatch(retryFailed = false) {
     setMigrating(true);
+    let totalEnhanced = 0;
     try {
       const token = await auth.currentUser?.getIdToken();
       if (!token) throw new Error('Not authenticated');
-      const res = await fetch('/api/admin/enhance-migrate', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ retryFailed, limit: 3 }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Migration failed');
-      toast.success(
-        `Processed ${data.processedCount}: ${data.enhancedCount} enhanced, ${data.failedCount} pending/failed`
-      );
-      await loadMigrationStats();
+
+      // Loop batches automatically until no more candidates remain (max 15 batches safety cap)
+      for (let round = 0; round < 15; round++) {
+        const res = await fetch('/api/admin/enhance-migrate', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ retryFailed, limit: 5 }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Migration failed');
+        totalEnhanced += data.enhancedCount || 0;
+        await loadMigrationStats();
+        if (!data.processedCount || data.processedCount === 0) break;
+      }
+
+      toast.success(`Completed! ${totalEnhanced} photo(s) enhanced.`);
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Migration failed');
