@@ -22,7 +22,14 @@ export async function POST(req: NextRequest) {
 
     const result = await new Promise<any>((resolve, reject) => {
       cloudinary.uploader.upload_stream(
-        { folder: 'kiitreg' },
+        {
+          folder: 'kiitreg',
+          transformation: [
+            { effect: 'improve' },
+            { effect: 'sharpen:100' },
+            { quality: 100, fetch_format: 'auto' },
+          ],
+        },
         (error, result) => {
           if (error) reject(error);
           else resolve(result);
