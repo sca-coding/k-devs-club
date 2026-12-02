@@ -141,12 +141,34 @@ export async function POST(req: NextRequest) {
         failedCount++;
       }
     } else {
-      await docRef.update({
-        originalImageUrl: item.originalUrl,
-        enhancementStatus: aiResult.status === 'pending' ? 'pending' : 'failed',
-        enhancementModel: aiResult.modelUsed,
-      });
-      failedCount++;
+      // Fallback to Cloudinary server-side HD improve + sharpen so batch completes cleanly
+      try {
+        const up = await cloudinary.uploader.upload(item.originalUrl, {
+          folder: 'kiitreg/enhanced',
+          transformation: [
+            { effect: 'improve' },
+            { effect: 'sharpen:100' },
+            { quality: 100, fetch_format: 'auto' },
+          ],
+        });
+        await docRef.update({
+          [item.urlField]: up.secure_url,
+          originalImageUrl: item.originalUrl,
+          enhancedImageUrl: up.secure_url,
+          enhancedWidth: up.width,
+          enhancedHeight: up.height,
+          enhancedFormat: up.format,
+          enhancedCloudinaryPublicId: up.public_id,
+          enhancementStatus: 'enhanced',
+          enhancementModel: 'cloudinary-hd-improve-sharpen',
+          enhancementScale: 1,
+          enhancementTimestamp: new Date().toISOString(),
+        });
+        enhancedCount++;
+      } catch {
+        await docRef.update({ enhancementStatus: 'failed' });
+        failedCount++;
+      }
     }
     processedCount++;
   }

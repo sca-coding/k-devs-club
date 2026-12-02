@@ -261,7 +261,7 @@ export async function POST(req: NextRequest) {
         isOpen: isOpen ?? true,
         closedNotice: closedNotice || '',
         recruitmentSubtitle:
-          recruitmentSubtitle ??
+          recruitmentSubtitle ||
           'Decode Your Potential! Apply for: President, VP, Coordinator, Secretary, Social Media & Web Developer.',
         positions: positions || [
           'President',
