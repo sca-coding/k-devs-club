@@ -13,22 +13,16 @@ export function MediaProtection() {
     };
 
     const handleContextMenu = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'IMG' ||
-          target.tagName === 'VIDEO' ||
-          target.closest('img') ||
-          target.closest('video') ||
-          true)
-      ) {
-        triggerWarning(e);
-      }
+      e.preventDefault();
+      e.stopPropagation();
+      triggerWarning(e);
     };
 
     const handleDragStart = (e: DragEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'IMG' || target.tagName === 'VIDEO')) {
+        e.preventDefault();
+        e.stopPropagation();
         triggerWarning(e);
       }
     };
@@ -50,14 +44,14 @@ export function MediaProtection() {
       }
     };
 
-    document.addEventListener('contextmenu', handleContextMenu);
-    document.addEventListener('dragstart', handleDragStart);
-    document.addEventListener('keydown', handleKeyDown, true);
+    window.addEventListener('contextmenu', handleContextMenu, { capture: true });
+    window.addEventListener('dragstart', handleDragStart, { capture: true });
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
 
     return () => {
-      document.removeEventListener('contextmenu', handleContextMenu);
-      document.removeEventListener('dragstart', handleDragStart);
-      document.removeEventListener('keydown', handleKeyDown, true);
+      window.removeEventListener('contextmenu', handleContextMenu, { capture: true });
+      window.removeEventListener('dragstart', handleDragStart, { capture: true });
+      window.removeEventListener('keydown', handleKeyDown, { capture: true });
     };
   }, []);
 
