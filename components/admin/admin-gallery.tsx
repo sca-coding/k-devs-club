@@ -195,7 +195,13 @@ export function AdminGallery() {
         fd.append('file', staged.file);
 
         const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        const data = await res.json();
+        const rawText = await res.text();
+        let data: any = {};
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Upload failed (${res.status}): ${rawText.slice(0, 120)}`);
+        }
         if (!res.ok || !data.url) {
           throw new Error(data.error || `Failed to upload ${staged.file.name}`);
         }

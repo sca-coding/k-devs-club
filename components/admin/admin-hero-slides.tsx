@@ -56,7 +56,13 @@ export function AdminHeroSlides() {
         const fd = new FormData();
         fd.append('file', files[i]);
         const upRes = await fetch('/api/upload', { method: 'POST', body: fd });
-        const upData = await upRes.json();
+        const rawText = await upRes.text();
+        let upData: any = {};
+        try {
+          upData = JSON.parse(rawText);
+        } catch {
+          throw new Error(`Upload failed (${upRes.status}): ${rawText.slice(0, 120)}`);
+        }
         if (!upRes.ok || !upData.url) {
           throw new Error(upData.error || 'Upload failed');
         }
