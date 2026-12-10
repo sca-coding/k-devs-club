@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState, useRef, useCallback } from 'react';
+import { collection, query, orderBy, getDocs } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 import type { Contributor } from '@/lib/types';
 import {
   Github,
@@ -213,9 +215,12 @@ export function ContributorSection() {
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch('/api/contributors', { cache: 'no-store' });
-        const data = await res.json();
-        const list: Contributor[] = Array.isArray(data.items) ? data.items : [];
+        const q = query(collection(db, 'contributors'), orderBy('createdAt', 'desc'));
+        const querySnapshot = await getDocs(q);
+        const list: Contributor[] = [];
+        querySnapshot.forEach((doc) => {
+          list.push({ id: doc.id, ...doc.data() } as Contributor);
+        });
         setContributors(list);
 
         const sessSet = new Set<string>();
