@@ -83,13 +83,9 @@ export function AdminQuizzes() {
       setQuizzes(quizList);
 
       // Fetch Workshops
-      const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
-      const wsList: Workshop[] = [];
-      querySnapshot.forEach((doc) => {
-        wsList.push({ id: doc.id, ...doc.data() } as Workshop);
-      });
-      setWorkshops(wsList);
+      const wsRes = await fetch('/api/workshops', { cache: 'no-store' });
+      const wsData = await wsRes.json();
+      setWorkshops(Array.isArray(wsData.items) ? wsData.items : []);
 
       // Fetch Stats
       const statsRes = await fetch('/api/admin/quizzes/stats', {
