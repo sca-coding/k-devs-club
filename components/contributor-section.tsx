@@ -215,12 +215,9 @@ export function ContributorSection() {
   useEffect(() => {
     (async () => {
       try {
-        const q = query(collection(db, 'contributors'), orderBy('createdAt', 'desc'));
-        const querySnapshot = await getDocs(q);
-        const list: Contributor[] = [];
-        querySnapshot.forEach((doc) => {
-          list.push({ id: doc.id, ...doc.data() } as Contributor);
-        });
+        const res = await fetch('/api/contributors', { cache: 'no-store' });
+        const data = await res.json();
+        const list: Contributor[] = Array.isArray(data.items) ? data.items : [];
         setContributors(list);
 
         const sessSet = new Set<string>();

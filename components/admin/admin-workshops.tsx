@@ -17,13 +17,10 @@ export function AdminWorkshops() {
   async function load() {
     setLoading(true);
     try {
-      const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
-      const list: Workshop[] = [];
-      querySnapshot.forEach((doc) => {
-        list.push({ id: doc.id, ...doc.data() } as Workshop);
-      });
-      setWorkshops(list);
+      const res = await fetch('/api/workshops', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load');
+      setWorkshops(Array.isArray(data.items) ? data.items : []);
     } catch (e) {
       console.error(e);
       toast.error('Failed to load workshops');

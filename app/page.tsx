@@ -71,13 +71,11 @@ export default function Home() {
   useEffect(() => {
     (async () => {
       try {
-        const q = query(collection(db, 'workshops'), orderBy('createdAt', 'desc'));
-        const querySnapshot = await getDocs(q);
-        const list: Workshop[] = [];
-        querySnapshot.forEach((doc) => {
-          list.push({ id: doc.id, ...doc.data() } as Workshop);
-        });
-        setWorkshops(list);
+        const res = await fetch('/api/workshops', { cache: 'no-store' });
+        const data = await res.json();
+        if (Array.isArray(data.items)) {
+          setWorkshops(data.items);
+        }
       } catch (error) {
         console.error('Error fetching workshops:', error);
       } finally {

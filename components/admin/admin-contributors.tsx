@@ -56,13 +56,10 @@ export function AdminContributors() {
   async function load() {
     setLoading(true);
     try {
-      const q = query(collection(db, 'contributors'), orderBy('createdAt', 'desc'));
-      const querySnapshot = await getDocs(q);
-      const list: Contributor[] = [];
-      querySnapshot.forEach((doc) => {
-        list.push({ id: doc.id, ...doc.data() } as Contributor);
-      });
-      setContributors(list);
+      const res = await fetch('/api/contributors', { cache: 'no-store' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to load');
+      setContributors(Array.isArray(data.items) ? data.items : []);
     } catch (e) {
       console.error(e);
       toast.error('Failed to load contributors');
@@ -78,7 +75,8 @@ export function AdminContributors() {
   async function del(c: Contributor) {
     if (!confirm(`Delete contributor "${c.name}"?`)) return;
     try {
-      await deleteDoc(doc(db, 'contributors', c.id));
+      const res = await fetch(`/api/contributors?id=${encodeURIComponent(c.id)}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Delete failed');
       toast.success('Contributor deleted');
       load();
     } catch {
