@@ -29,11 +29,13 @@ async function sendStatusNotificationEmail({
   name,
   position,
   status,
+  meetTime,
 }: {
   to: string;
   name: string;
   position: string;
   status: 'shortlisted' | 'selected';
+  meetTime?: string;
 }) {
   const transporter = getTransporter();
   const fromEmail = process.env.EMAIL_FROM || 'K-{devs} <coding.fca@kiit.ac.in>';
@@ -93,7 +95,20 @@ async function sendStatusNotificationEmail({
               </div>
 
               <p style="color: #cbd5e1; font-size: 14px; line-height: 1.6;">
-                The interactive interaction session is scheduled for <strong>Saturday, 5th December 2026</strong>. 
+                The interactive interaction / interview session is scheduled for <strong>${
+                  meetTime
+                    ? new Date(meetTime).toLocaleString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true,
+                      })
+                    : 'the scheduled date & time'
+                }</strong>. 
                 The live Google Meet access button will unlock directly on our portal under <strong>My Status</strong> after the timer ends.
               </p>
 
@@ -336,11 +351,14 @@ export async function PATCH(req: NextRequest) {
     if (status === 'shortlisted' || status === 'selected') {
       const recipientEmail = appData.kiitEmail || appData.personalEmail || appData.email;
       if (recipientEmail) {
+        const settingsSnap = await adminDb.collection('settings').doc('recruitment_cohort').get();
+        const currentMeetTime = settingsSnap.exists ? settingsSnap.data()?.meetTime : undefined;
         const mailRes = await sendStatusNotificationEmail({
           to: recipientEmail,
           name: appData.name || 'Candidate',
           position: appData.position || 'Core Member',
           status,
+          meetTime: currentMeetTime,
         });
         emailSent = mailRes.success;
         if (!mailRes.success) {
