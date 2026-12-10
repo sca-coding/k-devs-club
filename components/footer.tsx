@@ -23,13 +23,17 @@ export function Footer() {
           <div className="contact-flex-layout">
             <div className="contact-columns text-left">
               <div className="contact-col">
-                <a href="mailto:2570237@kiit.ac.in" className="contact-item hover-email">
+                <a href="mailto:coding.fca@kiit.ac.in" className="contact-item hover-email">
                   <i className="fa-solid fa-envelope"></i>
-                  <span>2570237@kiit.ac.in</span>
+                  <span>coding.fca@kiit.ac.in</span>
                 </a>
                 <a href="https://www.instagram.com/kdev_sca_26?igsh=MXJxa3hqbjJoZXJjZw%3D%3D" target="_blank" rel="noopener noreferrer" className="contact-item hover-ig">
                   <i className="fa-brands fa-instagram"></i>
                   <span>@kdev_sca_26</span>
+                </a>
+                <a href="https://www.linkedin.com/in/kdevs/" target="_blank" rel="noopener noreferrer" className="contact-item hover-email">
+                  <i className="fa-brands fa-linkedin"></i>
+                  <span>LinkedIn (K&#123;devs&#125;)</span>
                 </a>
               </div>
               <div className="contact-col font-sans">

@@ -82,7 +82,7 @@ Student Details:
 Query:
 ${emailForm.queryMessage}`;
 
-    window.location.href = `mailto:2570237@kiit.ac.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:coding.fca@kiit.ac.in?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setEmailModal(false);
     setEmailForm({ fullName: '', rollNumber: '', department: '', section: '', mobile: '', email: '', queryMessage: '' });
     toast.success('Opening email client...');

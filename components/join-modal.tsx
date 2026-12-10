@@ -117,7 +117,7 @@ export function JoinModal({ workshop, open, onOpenChange }: Props) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full px-4 py-3 rounded-lg bg-white/5 border border-white/10 text-white placeholder:text-muted-custom focus:outline-none focus:border-[#00f2fe]"
-                  placeholder="e.g. 2570237@kiit.ac.in"
+                  placeholder="e.g. coding.fca@kiit.ac.in"
                 />
               </div>
               <div>

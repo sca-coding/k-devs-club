@@ -5,7 +5,7 @@ import nodemailer from 'nodemailer';
 const getTransporter = () => {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = parseInt(process.env.SMTP_PORT || '587', 10);
-  const user = process.env.SMTP_USER || '2570237@kiit.ac.in';
+  const user = process.env.SMTP_USER || 'coding.fca@kiit.ac.in';
   const pass = (process.env.SMTP_PASS || 'bkhk fbom doon rwpy').replace(/\s+/g, '');
 
   if (user && pass) {
@@ -36,7 +36,7 @@ async function sendStatusNotificationEmail({
   status: 'shortlisted' | 'selected';
 }) {
   const transporter = getTransporter();
-  const fromEmail = process.env.EMAIL_FROM || 'K-{devs} <2570237@kiit.ac.in>';
+  const fromEmail = process.env.EMAIL_FROM || 'K-{devs} <coding.fca@kiit.ac.in>';
   const isSelected = status === 'selected';
 
   const subject = isSelected
