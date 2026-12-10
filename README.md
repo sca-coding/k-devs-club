@@ -26,7 +26,7 @@ Official KIIT Koding Club portal built with Next.js (App Router), Tailwind CSS, 
    ```
 ```bash 
 git add .
-git commit -m "Fix:Galary update"
+git commit -m "Fix:New Code Update"
 git push -u origin main
 
 ```
